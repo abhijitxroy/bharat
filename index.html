@@ -155,16 +155,16 @@ mark{background:#ffe45c;color:#172033;border-radius:2px;padding:0 1px;font-weigh
  <div class="kicker">INDIA · KNOWLEDGE SYSTEM</div>
  <h1>India Knowledge Library</h1>
  <p>Explore India's history, Constitution, governance, politics, economy, national security, foreign policy, science, society, states and notable personalities through one structured knowledge index.</p>
- <div class="hero-meta"><span class="pill">11 core domains</span><span class="pill">Topic-based navigation</span><span class="pill">Searchable catalogue</span><span class="pill">Live repository index</span></div>
+ <div class="hero-meta"><span class="pill">11 core domains</span><span class="pill">Topic-based navigation</span><span class="pill">Searchable catalogue</span></div>
 </header>
 <section id="repoDashboard" data-india-home>
  <div class="section-head"><div><h2>Overview</h2></div></div>
  <div class="panel readme-panel"><div id="readmeContent" class="readme-content"><div class="detail-loading">Loading the repository's root README.md…</div></div></div>
 </section>
-<div id="status" class="status">Connecting to the public India repository and building the topic index…</div>
+<div id="status" class="status" role="status">Loading catalogue…</div>
 
 <section aria-label="Library dashboard" data-india-home>
- <div class="section-head"><div><h2>Knowledge dashboard</h2><p>Select a metric to jump directly to that part of the library.</p></div></div>
+ <div class="section-head"><div><h2>Knowledge dashboard</h2></div></div>
  <div class="stats">
   <a class="stat-link" href="#catalogue"><div class="stat"><div class="stat-value" id="totalCount">—</div><div class="stat-label">Knowledge topics</div><small>All indexed learning articles</small></div></a>
   <a class="stat-link" href="#quicknav"><div class="stat purple"><div class="stat-value" id="domainCount">—</div><div class="stat-label">Knowledge domains</div><small>Major subject areas</small></div></a>
@@ -174,7 +174,7 @@ mark{background:#ffe45c;color:#172033;border-radius:2px;padding:0 1px;font-weigh
 </section>
 
 <section id="quicknav" data-india-home>
- <div class="section-head"><div><h2>Explore the library</h2><p>Quick navigation to each subject domain. Counts are populated from the repository.</p></div></div>
+ <div class="section-head"><div><h2>Explore the library</h2></div></div>
  <div class="panel"><div class="quick-grid" id="quickGrid"></div></div>
 </section>
 
@@ -198,7 +198,7 @@ mark{background:#ffe45c;color:#172033;border-radius:2px;padding:0 1px;font-weigh
  <article class="india-topic-reader"><div id="indiaEntryContent" class="detail-panel"></div></article>
 </section>
 
-<footer class="footer"><span>India Knowledge Library · Read-only catalogue</span><span>Source: public India repository · Content opens on GitHub</span></footer>
+<footer class="footer"><span>India Knowledge Library · Read-only catalogue</span></footer>
 </main>
 <div class="floating" aria-label="Page navigation">
  <div class="quick-panel" id="quickPanel"><a href="#top">Home</a><a href="#repoDashboard">Overview</a><a href="#quicknav">Explore all domains</a><a href="#catalogue">Topic catalogue</a><div id="floatingDomainLinks"></div></div>
@@ -601,8 +601,8 @@ async function load(){
   const paths=data.tree.filter(x=>x.type==="blob").map(x=>x.path);
   records=paths.filter(p=>p!=="index.html"&&/\.(md|html)$/i.test(p)&&!EXCLUDED.has(p.split("/").pop().toLowerCase())&&!p.split("/").pop().startsWith(".")).map(makeRecord);
   for(const record of records)recordByPath.set(record.path,record);
-  build();$("status").textContent=`Index ready · ${records.length.toLocaleString("en-IN")} topics and guides loaded from the public repository. Only filenames and folder structure are indexed; article contents are not copied into this page.`;
- }catch(e){$("status").classList.add("error");$("status").textContent="Unable to load the library: "+e.message+" Check your connection or reload the page.";$("catalogueSections").innerHTML='<div class="empty">The live index could not be loaded. Please refresh the page to retry.</div>'}
+  build();$("status").hidden=true;
+ }catch(e){$("status").classList.add("error");$("status").textContent="The catalogue couldn’t load. Reload the page to try again.";}
 }
 $("globalSearch").addEventListener("input",()=>{
  const query=$("globalSearch").value.trim(),route=parseIndiaRoute(location.hash);
