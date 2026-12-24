@@ -142,7 +142,7 @@ mark{background:#ffe45c;color:#172033;border-radius:2px;padding:0 1px;font-weigh
  <div class="kicker">INDIA · KNOWLEDGE SYSTEM</div>
  <h1>India Knowledge Library</h1>
  <p>Explore India's history, Constitution, governance, politics, economy, national security, foreign policy, science, society, states and notable personalities through one structured knowledge index.</p>
- <div class="hero-meta"><span class="pill">13 knowledge layers</span><span class="pill">Topic-based navigation</span><span class="pill">Searchable catalogue</span><span class="pill">Live repository index</span></div>
+ <div class="hero-meta"><span class="pill">11 core domains</span><span class="pill">Topic-based navigation</span><span class="pill">Searchable catalogue</span><span class="pill">Live repository index</span></div>
 </header>
 <section id="repoDashboard">
  <div class="section-head"><div><h2>Overview</h2></div></div>
@@ -351,6 +351,38 @@ function fixMarkdownAssets(root,sourcePath){
  });
  if(window.mermaid&&root.querySelector(".mermaid")){try{mermaid.initialize({startOnLoad:false,theme:"default",securityLevel:"strict"});mermaid.run({nodes:root.querySelectorAll(".mermaid")})}catch(e){}}
 }
+const indiaMapIcons=[
+ "M3 9 12 4l9 5H3m2 11h14M7 10v7m5-7v7m5-7v7",
+ "M12 3v16M5 6h14M4 20h16m-14-8 3-6 3 6H6m6 0 3-6 3 6h-6",
+ "M5 11h14l2 3v6H3v-6zm3-8 7 2-2 6-6-2zM8 15h8",
+ "M4 18h16M6 15v-3m5 3v-5m5 5V7m-9 2 4-4 3 2 5-4",
+ "M12 3 20 6v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6zM8 12l3 3 5-6",
+ "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM2 12h20M12 2c5 5 5 15 0 20-5-5-5-15 0-20",
+ "M14 4h6v6l-7 7-6-6zm1 5h.01M7 11H4v6l5-1m4 1v3h-6M3 21l3-3",
+ "M3 20v-2a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v2m3-6a4 4 0 0 1 5 4v2M11 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm7 0a3 3 0 0 1-3 3m0-6a3 3 0 0 1 3 3",
+ "M20 9c0 5-8 12-8 12S4 14 4 9a8 8 0 1 1 16 0ZM15 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
+ "M3 20v-2a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v2m-5-12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z",
+ "M12 21c-3-2-6-3-9-3V5c3 0 6 1 9 3 3-2 6-3 9-3v13c-3 0-6 1-9 3Zm0 0V8"
+];
+function indiaKnowledgeMap(){
+ const art=path=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>';
+ const key=(number)=>Object.keys(DOMAIN_META).find(k=>DOMAIN_META[k][0]===number);
+ const link=(id,label)=>'<a data-map-domain href="#domain-'+escapeHtml(id)+'">'+escapeHtml(label)+'</a>';
+ const groups=Object.entries(DOMAIN_META).filter(([,value])=>/^(0[1-9]|1[01])$/.test(value[0]));
+ const stops=[
+  ["01","Ancient and modern India"],["02","Constitution and government"],["03","Democracy and elections"],
+  ["04","Economy"],["08","Society"],["05","National security"],["06","India and the world"]
+ ];
+ return '<section class="india-map" aria-labelledby="indiaMapTitle"><header class="india-map-banner"><div>'+
+  '<h2 id="indiaMapTitle">India Knowledge Map</h2><p>From ancient civilization to modern democracy</p></div>'+art(indiaMapIcons[0])+'</header>'+
+  '<div class="india-map-domains">'+groups.map(([id,[number,title,description]],index)=>
+   '<a class="india-map-domain" data-map-domain href="#domain-'+escapeHtml(id)+'">'+art(indiaMapIcons[index])+
+   '<strong>'+escapeHtml(title)+'</strong><small>'+escapeHtml(description)+'</small></a>'
+  ).join("")+'</div>'+
+  '<div class="india-map-extra"><strong>Also in the library</strong>'+link("14-qna","Questions & Answers")+link("science-and-technology","Nuclear Energy Collection")+'</div>'+
+  '<section class="india-map-path" aria-labelledby="indiaMapPath"><h3 id="indiaMapPath">Learning journey</h3><ol>'+
+  stops.map(([number,label])=>'<li>'+link(key(number),label)+'</li>').join("")+'</ol></section></section>';
+}
 async function loadReadme(){
  const target=$("readmeContent");
  try{
@@ -365,6 +397,12 @@ async function loadReadme(){
    const overview=lines.slice(start+1,end).join("\n").trim();
    target.innerHTML=renderMarkdown(overview);
    fixMarkdownAssets(target,"README.md");
+   const overviewImage=[...target.querySelectorAll("img")].find(img=>img.getAttribute("src")?.endsWith("/assets/repository-overview.png"));
+   if(overviewImage){
+    const block=document.createElement("template");block.innerHTML=indiaKnowledgeMap();
+    const container=overviewImage.parentElement;
+    (container?.tagName==="P"&&container.childNodes.length===1?container:overviewImage).replaceWith(block.content);
+   }
  }catch(e){target.innerHTML='<div class="detail-loading">Unable to load README.md: '+escapeHtml(e.message)+'.</div>'}
 }
 function toggleSidebar(force){
@@ -409,7 +447,7 @@ async function load(){
   const dataFrom=async result=>{if(!result.ok)throw new Error("HTTP "+result.status);const data=await result.json();if(!Array.isArray(data.tree)||data.truncated)throw new Error("Incomplete document index");return data;};
   let data;try{data=await dataFrom(await live);}catch{data=await dataFrom(await fetch("./india-catalogue.json"));}
   const paths=data.tree.filter(x=>x.type==="blob").map(x=>x.path);
-  records=paths.filter(p=>/\.(md|html)$/i.test(p)&&!EXCLUDED.has(p.split("/").pop().toLowerCase())&&!p.split("/").pop().startsWith(".")).map(makeRecord);
+  records=paths.filter(p=>p!=="index.html"&&/\.(md|html)$/i.test(p)&&!EXCLUDED.has(p.split("/").pop().toLowerCase())&&!p.split("/").pop().startsWith(".")).map(makeRecord);
   build();$("status").textContent=`Index ready · ${records.length.toLocaleString("en-IN")} topics and guides loaded from the public repository. Only filenames and folder structure are indexed; article contents are not copied into this page.`;
  }catch(e){$("status").classList.add("error");$("status").textContent="Unable to load the library: "+e.message+" Check your connection or reload the page.";$("catalogueSections").innerHTML='<div class="empty">The live index could not be loaded. Please refresh the page to retry.</div>'}
 }
@@ -423,6 +461,12 @@ loadReadme();
 load();
 const resetIndiaSearch=()=>{for(const id of ["globalSearch","domainFilter","collectionFilter","typeFilter"])$(id).value="";applyFilters();};
 $("indiaClearSearch").onclick=resetIndiaSearch;
+$("readmeContent").addEventListener("click",event=>{
+ const link=event.target.closest("[data-map-domain]");
+ if(!link)return;
+ const destination=document.getElementById(link.hash.slice(1));
+ if(destination?.hidden)resetIndiaSearch();
+});
 $("sideDomainLinks").addEventListener("click",event=>{
  const link=event.target.closest("a");
  if(!link)return;
