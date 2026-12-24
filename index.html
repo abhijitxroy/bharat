@@ -87,8 +87,9 @@ mark{background:#ffe45c;color:#172033;border-radius:2px;padding:0 1px;font-weigh
 @media(max-width:768px){.sidebar{width:min(285px,86vw);transform:translateX(-105%);visibility:hidden;transition:transform .2s,visibility .2s;box-shadow:8px 0 24px #0003}.sidebar.mobile-open{transform:translateX(0);visibility:visible}.shell{margin-left:0;padding-top:65px}.mobile-menu{display:block}.side-overlay.active{display:block;position:fixed;inset:0;background:#07142670;z-index:90}}
 @media(max-width:650px){.shell{padding:65px 13px 60px}.hero{padding:23px 20px}.stats{gap:8px}.stat{padding:13px}.stat-value{font-size:24px}.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.quick{min-height:60px;padding:9px}.controls{grid-template-columns:1fr}.panel{padding:13px}.section-head{margin-top:22px}}
 </style>
+<link rel="stylesheet" href="./foundation-library.css">
 </head>
-<body>
+<body data-library="india">
 <aside class="sidebar" id="sidebar">
  <div class="brand"><h2>India Knowledge</h2><p>Structured reference · India</p></div>
  <nav id="sideNav">
@@ -103,7 +104,40 @@ mark{background:#ffe45c;color:#172033;border-radius:2px;padding:0 1px;font-weigh
 </aside>
 <div class="side-overlay" id="sideOverlay" onclick="toggleSidebar(false)"></div>
 <button class="mobile-menu" type="button" onclick="toggleSidebar()">☰ Menu</button>
-<main class="shell" id="top">
+<main class="shell" id="top"><header class="library-topbar"><span>India Knowledge Library</span><div class="library-site-controls"><button type="button" id="quickGuideButton" aria-label="Quick tour" title="Quick tour" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 4h4M8 14c0-2-2-3-2-6a6 6 0 1 1 12 0c0 3-2 4-2 6l-.5 1H8.5z"/></svg></button><button type="button" id="librarySettingsButton" aria-label="Settings" title="Settings" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2m0-14-2 2M7 17l-2 2"/></svg></button><button type="button" id="themeToggle" aria-label="Appearance" title="Appearance" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button></div></header><dialog id="appearancePanel" class="appearance-dialog" aria-labelledby="appearanceTitle">
+<header class="appearance-head"><h2 id="appearanceTitle">Appearance</h2><button type="button" id="closeAppearance" class="appearance-close" aria-label="Close appearance">×</button></header>
+<div class="appearance-preferences">
+ <fieldset><legend>Content width</legend><div class="appearance-width"><button type="button" data-content-width="current"><strong>Current</strong><small>Comfortable page and reader width</small></button><button type="button" data-content-width="wide"><strong>Wide</strong><small>More room for pages and tables</small></button></div></fieldset>
+ <fieldset><legend>Typography</legend><div class="appearance-fonts"><label>Font<select id="appearanceFont">
+ <option value="default">Default</option><option value="system">System sans</option><option value="inter">Inter</option><option value="roboto">Roboto</option>
+ </select></label><label>Text size<select id="appearanceFontSize"></select></label></div></fieldset>
+</div>
+<h3 id="appearanceThemesTitle">Theme</h3>
+<div class="appearance-themes" id="appearanceThemes" role="group" aria-labelledby="appearanceThemesTitle"></div>
+<section class="appearance-box appearance-glass" aria-label="Glass effects">
+ <label class="appearance-toggle"><strong>Glass effects</strong><span class="appearance-switch"><input type="checkbox" id="glassToggle" role="switch"><i aria-hidden="true"></i></span></label>
+ <label class="appearance-range" for="glassLevel">Glass transparency <output id="glassValue" for="glassLevel">45%</output></label>
+ <input type="range" id="glassLevel" min="0" max="100" value="45" aria-describedby="appearanceGlassHint">
+ <p id="appearanceGlassHint">0% is solid. This setting applies across themes.</p>
+</section>
+<p class="appearance-hint" id="appearanceSaveStatus" role="status">Saved in this browser.</p>
+<div class="appearance-import"><button type="button" id="importTheme">Import theme (.json)</button><button type="button" id="themeTemplate">Template</button><input type="file" id="themeFile" accept=".json,application/json" hidden></div>
+<p class="appearance-hint" id="appearanceImportStatus" role="status"></p>
+</dialog><section class="foundation-guide" id="quickGuideDialog" role="dialog" aria-label="Foundation quick tour" hidden>
+ <header><button type="button" id="quickGuideMove" aria-label="Move tour panel" title="Drag to move. Arrow keys move the panel and Home resets its position.">⠿</button><span id="quickGuideProgress"></span><button type="button" id="quickGuideClose" aria-label="Close tour" title="Close tour">×</button></header>
+ <div role="status"><h3 id="quickGuideTitle"></h3><p id="quickGuideText"></p></div>
+ <div class="guide-controls" role="group" aria-label="Tour controls">
+  <button type="button" id="quickGuideBack" aria-label="Back" title="Back">←</button>
+  <button type="button" id="quickGuidePlay" aria-label="Play" title="Play">▶</button>
+  <button type="button" id="quickGuideNext" aria-label="Next" title="Next">→</button>
+  <button type="button" id="quickGuideVoice" aria-label="Narration" aria-pressed="false" title="Read each step aloud"></button>
+  <select id="quickGuideJump" aria-label="Jump to a feature"></select>
+ </div>
+</section>
+<div class="search-line india-search" role="search"><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="globalSearch" aria-label="Search topics" class="control" type="search" placeholder="Search topics… try a typo, e.g. 'parliment'" autocomplete="off"><button type="button" id="indiaClearSearch" aria-label="Clear search and filters" title="Clear search and filters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="foundation-reset-strip" id="foundationTableResets" aria-label="Page controls">
+ <button type="button" data-page-reset="filters" title="Clear search and filters on this page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 1-3.6-6.7M20 4v7h-7"/></svg>Reset filters</button>
+ <button type="button" data-page-reset="view" title="Restore all table layouts on this page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="1.5"/><path d="M4 9h16m-9 0v10"/></svg>Reset view</button>
+</div><span id="pageResetStatus" class="sr-only" role="status"></span>
 <header class="hero">
  <div class="kicker">INDIA · KNOWLEDGE SYSTEM</div>
  <h1>India Knowledge Library</h1>
@@ -135,7 +169,7 @@ mark{background:#ffe45c;color:#172033;border-radius:2px;padding:0 1px;font-weigh
  <div class="section-head"><div><h2>Topic catalogue</h2><p>Search across the complete index, or narrow it by domain, collection and content type.</p></div></div>
  <div class="panel">
   <div class="controls">
-   <input id="globalSearch" class="control" type="search" placeholder="Search topics… try a typo, e.g. 'parliment'" autocomplete="off">
+   
    <select id="domainFilter" class="control"><option value="">All domains</option></select>
    <select id="collectionFilter" class="control"><option value="">All collections</option></select>
    <select id="typeFilter" class="control"><option value="">All content types</option><option value="Article">Articles</option><option value="Interactive guide">Interactive guides</option></select>
@@ -156,6 +190,8 @@ mark{background:#ffe45c;color:#172033;border-radius:2px;padding:0 1px;font-weigh
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script src="./foundation-tables.js"></script>
+<script src="./foundation-library.js"></script>
 <script>
 const OWNER="abhijitxroy",REPO="india",BRANCH="main";
 const EXCLUDED=new Set(["readme.md","changelog.md","contributing.md","security.md","todo.md"]);
@@ -188,7 +224,7 @@ function fuzzyScore(q,text){if(text.includes(q))return 1;const words=text.split(
 function matches(r,q){if(!q)return true;const hay=searchable(r);if(hay.includes(q))return true;const terms=q.split(/\s+/).filter(Boolean);return terms.every(t=>{if(hay.includes(t))return true;return hay.split(/\s+/).some(w=>w.length>=3&&fuzzyScore(t,w)>= (t.length<5?.68:.72))})}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function highlight(text,q){let safe=escapeHtml(text);if(!q)return safe;const terms=q.split(/\s+/).filter(t=>t.length>1).sort((a,b)=>b.length-a.length);for(const t of terms){const esc=t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");try{safe=safe.replace(new RegExp("("+esc+")","ig"),"<mark>$1</mark>")}catch{}}return safe}
-function sourceUrl(r){return "https://github.com/"+OWNER+"/"+REPO+"/blob/"+BRANCH+"/"+r.path}
+function sourceUrl(r){return "https://github.com/"+OWNER+"/"+REPO+"/blob/"+BRANCH+"/"+r.path.split("/").map(encodeURIComponent).join("/")}
 function makeRecord(path){const d=domainKey(path),meta=DOMAIN_META[d]||["","Other","Additional topics"];const isHtml=isGuide(path);return {path,title:titleFromPath(path),collection:displayCollection(path),collectionKey:collectionKey(path),domain:meta[1],domainKey:d,domainNo:meta[0],type:isHtml?"Interactive guide":"Article"}}
 function build(){
  const groups=new Map();for(const r of records){if(!groups.has(r.domainKey))groups.set(r.domainKey,[]);groups.get(r.domainKey).push(r)}
@@ -199,24 +235,37 @@ function build(){
  $("guideCount").textContent=records.filter(r=>r.type==="Interactive guide").length;
  $("quickGrid").innerHTML=sections.map(s=>`<a class="quick" href="#domain-${s.key}"><span class="num">${escapeHtml(s.no||"•")}</span><span><strong>${escapeHtml(s.title)}</strong><small>${s.rows.length.toLocaleString("en-IN")} topics</small></span></a>`).join("");
  const navLinks=sections.map(s=>`<a class="side-link" href="#domain-${s.key}">${escapeHtml(s.no)} · ${escapeHtml(s.title)}</a>`).join("");
- $("sideDomainLinks").innerHTML=navLinks;
+ $("sideDomainLinks").innerHTML=sections.map(s=>{
+  const categories=[...new Map(s.rows.map(r=>[r.collectionKey,r.collection])).entries()];
+  const title=escapeHtml(s.no+" · "+s.title);
+  const base='<a class="side-link" href="#domain-'+escapeHtml(s.key)+'">'+title+'</a>';
+  if(categories.length<2)return base;
+  return '<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-3-2-6-3-9-3V4c3 0 6 1 9 3 3-2 6-3 9-3v14c-3 0-6 1-9 3Zm0 0V7"/></svg>'+title+'</summary><div class="library-branches">'+base+categories.map(([key,label])=>
+   '<a class="side-link" href="#domain-'+escapeHtml(s.key)+'" data-domain-link="'+escapeHtml(s.key)+'" data-collection-link="'+escapeHtml(s.key+"/"+key)+'">'+escapeHtml(label)+'</a>'
+  ).join("")+'</div></details>';
+ }).join("");
  $("floatingDomainLinks").innerHTML=navLinks;
  $("domainFilter").innerHTML='<option value="">All domains</option>'+sections.map(s=>`<option value="${escapeHtml(s.key)}">${escapeHtml(s.title)}</option>`).join("");
  const cols=[...new Map(records.map(r=>[r.domainKey+"/"+r.collectionKey,{key:r.domainKey+"/"+r.collectionKey,domainKey:r.domainKey,label:r.collection}])).values()].sort((a,b)=>a.label.localeCompare(b.label));
  $("collectionFilter").innerHTML='<option value="">All collections</option>'+cols.map(c=>`<option value="${escapeHtml(c.key)}">${escapeHtml(c.label)} · ${escapeHtml(sections.find(s=>s.key===c.domainKey)?.title||"")}</option>`).join("");
- $("catalogueSections").innerHTML=sections.map(s=>`<section class="domain" id="domain-${s.key}"><div class="domain-title"><h3>${escapeHtml(s.no)} · ${escapeHtml(s.title)}</h3><span class="domain-count" id="count-${s.key}">${s.rows.length} topics</span></div><div class="table-wrap"><table data-domain="${escapeHtml(s.key)}"><thead><tr><th class="index sort" data-col="index">#</th><th class="sort" data-col="title">Topic</th><th class="sort" data-col="collection">Collection</th><th class="sort" data-col="type">Type</th><th>Open</th></tr></thead><tbody></tbody></table></div><div class="empty" hidden>No matching topics in this domain.</div></section>`).join("");
+ $("catalogueSections").innerHTML=sections.map(s=>`<section class="domain" id="domain-${s.key}"><div class="domain-title"><h3>${escapeHtml(s.no)} · ${escapeHtml(s.title)}</h3><span class="domain-count" id="count-${s.key}">${s.rows.length} topics</span></div><div class="table-wrap"><table data-domain="${escapeHtml(s.key)}"><thead><tr><th class="index sort" data-col="index">#</th><th class="sort" data-col="title">Topic</th><th class="sort" data-col="collection">Collection</th><th class="sort" data-col="type">Type</th><th>Open</th></tr></thead><tbody></tbody></table></div><div class="india-topic-reader" hidden></div><div class="empty" hidden>No matching topics in this domain.</div></section>`).join("");
  sections.forEach(s=>renderTable(s,""));
 }
 function renderTable(s,q){
- const section=document.querySelector("#domain-"+s.key),tbody=section.querySelector("tbody"),filterDomain=$("domainFilter").value,filterCollection=$("collectionFilter").value,filterType=$("typeFilter").value;
+ const section=$("domain-"+s.key),table=section.querySelector("table"),tbody=document.createElement("tbody"),filterDomain=$("domainFilter").value,filterCollection=$("collectionFilter").value,filterType=$("typeFilter").value;
  const rows=s.rows.filter(r=>matches(r,q)&&(!filterDomain||r.domainKey===filterDomain)&&(!filterCollection||r.domainKey+"/"+r.collectionKey===filterCollection)&&(!filterType||r.type===filterType));
- tbody.innerHTML=rows.map((r,i)=>`<tr data-record="${escapeHtml(r.path)}"><td class="index">${i+1}</td><td class="topic">${highlight(r.title,q)}</td><td class="collection">${highlight(r.collection,q)}</td><td><span class="type">${r.type}</span></td><td><button class="open-btn" type="button" aria-expanded="false" onclick='toggleDetails(this,${JSON.stringify(r.path).replace(/</g,"\\u003c")})'>Show</button></td></tr>`).join("");
+ tbody.innerHTML=rows.map((r,i)=>`<tr data-record="${escapeHtml(r.path)}"><td class="index">${i+1}</td><td class="topic">${highlight(r.title,q)}</td><td class="collection">${highlight(r.collection,q)}</td><td><span class="type">${r.type}</span></td><td><button class="open-btn" type="button" aria-expanded="false" data-open-record="${escapeHtml(r.path)}">Show</button> <button class="open-btn" type="button" data-library-favorite="${escapeHtml(sourceUrl(r))}" data-library-title="${escapeHtml(r.title)}" aria-label="Favorite ${escapeHtml(r.title)}" aria-pressed="false">☆</button></td></tr>`).join("");
  section.querySelector(".empty").hidden=rows.length!==0;
- section.querySelector(".table-wrap").hidden=rows.length===0;
+ const grid=indiaTables.get(table);
+ if(grid)grid.replaceRows(tbody.rows);
+ else{
+  table.tBodies[0].append(...tbody.rows);
+  indiaTables.set(table,FoundationTables.mount(table,{key:"india:"+s.key,caption:s.title+" catalogue"}));
+ }
  section.hidden=rows.length===0;
  $("count-"+s.key).textContent=rows.length.toLocaleString("en-IN")+" shown";
 }
-const detailCache=new Map();
+const detailCache=new Map(),indiaTables=new WeakMap();
 function rawUrl(path){return `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/${path.split("/").map(encodeURIComponent).join("/")}`}
 function escapeHtml(value){
  return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
@@ -321,19 +370,22 @@ async function loadReadme(){
 function toggleSidebar(force){
  const sb=$("sidebar"),open=typeof force==="boolean"?force:!sb.classList.contains("mobile-open");
  sb.classList.toggle("mobile-open",open);$("sideOverlay").classList.toggle("active",open);
+ document.querySelector(".mobile-menu").setAttribute("aria-expanded",String(open));
 }
 async function toggleDetails(button,path){
- const row=button.closest("tr"),tbody=row.parentElement;
- let detail=row.nextElementSibling;
- if(detail&&detail.classList.contains("detail-row")){
-   const opening=detail.hidden;
-   detail.hidden=!opening;button.textContent=opening?"Hide":"Show";button.setAttribute("aria-expanded",String(opening));return;
- }
- detail=document.createElement("tr");detail.className="detail-row";
- const cell=document.createElement("td");cell.colSpan=5;
- const panel=document.createElement("div");panel.className="detail-panel";panel.innerHTML='<div class="detail-loading">Loading complete document content…</div>';
- cell.appendChild(panel);detail.appendChild(cell);row.after(detail);
+ const domain=button.closest(".domain"),reader=domain.querySelector(".india-topic-reader");
+ if(!reader.hidden&&reader.dataset.path===path){reader.hidden=true;button.textContent="Show";button.setAttribute("aria-expanded","false");return;}
+ for(const opener of domain.querySelectorAll('.open-btn[aria-expanded="true"]')){opener.textContent="Show";opener.setAttribute("aria-expanded","false");}
+ reader.hidden=false;
+ reader.dataset.path=path;
+ const close=document.createElement("button");
+ close.type="button";close.className="open-btn";close.textContent="Close document";
+ close.onclick=()=>{reader.hidden=true;button.textContent="Show";button.setAttribute("aria-expanded","false");if(button.isConnected)button.focus();};
+ const panel=document.createElement("div");panel.className="detail-panel";
+ panel.innerHTML='<div class="detail-loading">Loading complete document content…</div>';
+ reader.replaceChildren(close,panel);
  button.textContent="Hide";button.setAttribute("aria-expanded","true");
+ reader.scrollIntoView({block:"start"});
  try{
    let content=detailCache.get(path);
    if(content===undefined){
@@ -349,25 +401,39 @@ async function toggleDetails(button,path){
    }
  }catch(e){panel.innerHTML='<div class="detail-loading">Unable to load this document: '+escapeHtml(e.message)+'. Please try again.</div>'}
 }
-function toggleSidebar(force){const sb=$("sidebar"),open=typeof force==="boolean"?force:!sb.classList.contains("mobile-open");sb.classList.toggle("mobile-open",open);$("sideOverlay").classList.toggle("active",open)}
+
 function applyFilters(){activeQuery=$("globalSearch").value.trim().toLowerCase();sections.forEach(s=>renderTable(s,activeQuery))}
-function wireSorting(){
- document.querySelectorAll("th.sort").forEach(th=>th.addEventListener("click",()=>{const table=th.closest("table"),col=th.dataset.col,tbody=table.querySelector("tbody"),rows=[...tbody.rows];const asc=!th.classList.contains("asc");table.querySelectorAll("th.sort").forEach(x=>x.classList.remove("asc","desc"));th.classList.add(asc?"asc":"desc");rows.sort((a,b)=>{let x=col==="index"?Number(a.cells[0].textContent):a.cells[col==="title"?1:col==="collection"?2:3].textContent.toLowerCase();let y=col==="index"?Number(b.cells[0].textContent):b.cells[col==="title"?1:col==="collection"?2:3].textContent.toLowerCase();return (x>y?1:x<y?-1:0)*(asc?1:-1)});rows.forEach(row=>tbody.appendChild(row))}));
-}
 async function load(){
  try{
-  const response=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/git/trees/${BRANCH}?recursive=1`,{headers:{Accept:"application/vnd.github+json"}});
-  if(!response.ok)throw new Error(response.status===403?"GitHub API rate limit reached. Please reload in a little while.":"GitHub returned HTTP "+response.status);
-  const data=await response.json();if(data.truncated)throw new Error("The repository tree is truncated; the full topic index could not be loaded.");
+  const live=fetch(`https://api.github.com/repos/${OWNER}/${REPO}/git/trees/${BRANCH}?recursive=1`,{headers:{Accept:"application/vnd.github+json"},signal:AbortSignal.timeout(6500)});
+  const dataFrom=async result=>{if(!result.ok)throw new Error("HTTP "+result.status);const data=await result.json();if(!Array.isArray(data.tree)||data.truncated)throw new Error("Incomplete document index");return data;};
+  let data;try{data=await dataFrom(await live);}catch{data=await dataFrom(await fetch("./india-catalogue.json"));}
   const paths=data.tree.filter(x=>x.type==="blob").map(x=>x.path);
   records=paths.filter(p=>/\.(md|html)$/i.test(p)&&!EXCLUDED.has(p.split("/").pop().toLowerCase())&&!p.split("/").pop().startsWith(".")).map(makeRecord);
-  build();wireSorting();$("status").textContent=`Index ready · ${records.length.toLocaleString("en-IN")} topics and guides loaded from the public repository. Only filenames and folder structure are indexed; article contents are not copied into this page.`;
+  build();$("status").textContent=`Index ready · ${records.length.toLocaleString("en-IN")} topics and guides loaded from the public repository. Only filenames and folder structure are indexed; article contents are not copied into this page.`;
  }catch(e){$("status").classList.add("error");$("status").textContent="Unable to load the library: "+e.message+" Check your connection or reload the page.";$("catalogueSections").innerHTML='<div class="empty">The live index could not be loaded. Please refresh the page to retry.</div>'}
 }
+$("catalogueSections").addEventListener("click",event=>{
+ const button=event.target.closest("[data-open-record]");
+ if(button)toggleDetails(button,button.dataset.openRecord);
+});
 $("globalSearch").addEventListener("input",applyFilters);
 ["domainFilter","collectionFilter","typeFilter"].forEach(id=>$(id).addEventListener("change",applyFilters));
 loadReadme();
 load();
+const resetIndiaSearch=()=>{for(const id of ["globalSearch","domainFilter","collectionFilter","typeFilter"])$(id).value="";applyFilters();};
+$("indiaClearSearch").onclick=resetIndiaSearch;
+$("sideDomainLinks").addEventListener("click",event=>{
+ const link=event.target.closest("a");
+ if(!link)return;
+ if(link.dataset.domainLink){
+  $("domainFilter").value=link.dataset.domainLink;$("collectionFilter").value=link.dataset.collectionLink;
+ }else{
+  $("domainFilter").value="";$("collectionFilter").value="";
+ }
+ applyFilters();toggleSidebar(false);
+});
+LibraryShell.start({search:"#globalSearch",menu:".mobile-menu",reset:resetIndiaSearch,favorites:".side-link[href^='#domain-']",explore:"#quicknav"});
 </script>
 </body>
 </html>
