@@ -260,6 +260,10 @@ function normalizedHead(table) {
   return first;
 }
 
+const tablesCanSave=(()=>{
+  const probe="india-table-storage-check";
+  try{localStorage.setItem(probe,"1");localStorage.removeItem(probe);return true;}catch{return false;}
+})();
 function mount(table, options = {}) {
   if (mounts.has(table)) return mounts.get(table);
   const header = normalizedHead(table);
@@ -281,7 +285,27 @@ function mount(table, options = {}) {
   let active = new Map(), draft = new Map(), page = 0, matched = [], query = "", activePanel = "";
   let values = new Map(), defaults = new Map();
   const names = options.caption || table.caption?.textContent.trim() || "Table details";
-  const pageResets=!!document.querySelector("#foundationTableResets");
+  const filterKey=key+":applied-filters";
+  if(tablesCanSave){
+    try{
+      const saved=JSON.parse(localStorage.getItem(filterKey));
+      if(typeof saved?.query==="string")query=saved.query;
+      if(Array.isArray(saved?.active)){
+        for(const item of saved.active){
+          if(!Array.isArray(item)||!ids.includes(item[0])||!Array.isArray(item[1]))continue;
+          const picked=item[1].filter(value=>typeof value==="string");
+          if(picked.length){active.set(item[0],new Set(picked));draft.set(item[0],new Set(picked));}
+        }
+      }
+    }catch{}
+  }
+  function persistFilters(){
+    if(!tablesCanSave)return;
+    try{
+      if(query||active.size)localStorage.setItem(filterKey,JSON.stringify({query,active:[...active].map(([id,values])=>[id,[...values]])}));
+      else localStorage.removeItem(filterKey);
+    }catch{}
+  }
   const pillColumn=column=>/^(?:status|category|collection|difficulty|theme|pos|used in|type|level|area|stage|environment|os|language|priority|phase)$/i.test(column.label);
 
   const wrapper = make("section","ft-wrap");
@@ -308,8 +332,6 @@ function mount(table, options = {}) {
   filterActions.innerHTML=`<button type="button" class="ft-apply" data-ft-filter-action="apply">${ftIcon("check")}Apply filters</button>`;
   filterActions.prepend(searchLabel);
   filterRack.append(filterActions);
-  const resets=make("div","ft-local-resets");
-  if(!pageResets)resets.innerHTML=`<button type="button" data-ft-reset="filters">${ftIcon("reset")}Reset filters</button><button type="button" data-ft-reset="view">${ftIcon("view")}Reset view</button>`;
   const applied = make("div","ft-applied");
   const frame = make("div","ft-frame");
   frame.tabIndex = 0; frame.setAttribute("role","region");frame.setAttribute("aria-label",names + ", scrollable");
@@ -329,7 +351,6 @@ function mount(table, options = {}) {
   const existingFrame = table.parentElement?.classList.contains("reader-table") ? table.parentElement : null;
   (existingFrame || table).before(wrapper);
   wrapper.append(toolbar);
-  if(!pageResets)wrapper.append(resets);
   wrapper.append(filterRack, applied, frame, empty, footer, notice);
   frame.append(table);
   if (existingFrame && !existingFrame.children.length) existingFrame.remove();
@@ -339,6 +360,7 @@ function mount(table, options = {}) {
   const cols = make("colgroup");
   table.tHead.before(cols);
   const search = getBy(searchLabel, ".ft-search");
+  search.value=query;
   const density=getBy(toolbar,"[data-ft-density]");
   const sizeSelect = getBy(footer,"select");
 
@@ -523,6 +545,7 @@ function mount(table, options = {}) {
       <input id="ft-col-search-${id}" data-ft-column-search type="search" placeholder="Search columns…">
       <div class="ft-actions"><button type="button" data-ft-columns="all">Select all</button><button type="button" data-ft-columns="none">Unselect all</button>
         <button type="button" data-ft-columns="default">Default</button><button type="button" data-ft-columns="widths">Reset widths</button>
+        ${tablesCanSave?`<button type="button" data-ft-reset="view">${ftIcon("view")}Reset view</button>`:""}
         </div><details class="ft-filter-settings"><summary>Advanced</summary>
         <label class="ft-option"><input type="checkbox" data-ft-wrap ${view.wrap?"checked":""}> Wrap long values</label>
         <label class="ft-option"><input type="checkbox" role="switch" data-ft-lock ${view.locked?"checked":""}> Lock column layout</label></details>
@@ -542,7 +565,8 @@ function mount(table, options = {}) {
       <input id="ft-filter-search-${id}" type="search" data-ft-filter-search placeholder="Search filters…">
       <div class="ft-actions"><button type="button" data-ft-filter-action="all">Select all</button>
       <button type="button" data-ft-filter-action="none">Unselect all</button>
-      <button type="button" data-ft-filter-action="default">Default</button></div>
+      <button type="button" data-ft-filter-action="default">Default</button>
+      ${tablesCanSave?`<button type="button" data-ft-reset="filters">${ftIcon("reset")}Reset filters</button>`:""}</div>
       <div class="ft-column-list">${columns.map(({id,label})=>`<label class="ft-option" data-ft-filter-option>
       <input type="checkbox" data-ft-filter-visible="${id}" ${view.filters.includes(id)?"checked":""}> ${html(label)}</label>`).join("")}</div></fieldset>`;
   }
@@ -595,23 +619,27 @@ function mount(table, options = {}) {
     setPanel(name);
   }
   function resetFilters(){
-    query="";search.value="";active=new Map();draft=new Map();page=0;renderRows();filterControlChanged();showNotice("");
+    query="";search.value="";active=new Map();draft=new Map();page=0;persistFilters();renderRows();filterControlChanged();showNotice("Table filters reset.");
   }
   function resetView(){
     view=defaultState();page=0;syncView();filterControlChanged();
     if(activePanel)setPanel(activePanel);
+    showNotice("Table view reset.");
   }
   function handleReset(event){
     const key=event.target.closest("[data-ft-reset]")?.dataset.ftReset;
     if(key==="filters")resetFilters();
-    if(key==="view")resetView();
+    if(key==="view"){
+      resetView();
+      getBy(panel,'[data-ft-reset="view"]')?.focus();
+    }
     if(key==="order"){
       const previous=view.sort?.id;
       view.sort=null;page=0;syncView();showNotice("Source order restored.");
       if(previous)getBy(header,'[data-ft-sort="'+previous+'"]')?.focus();
     }
   }
-  resets.addEventListener("click",handleReset);
+  panel.addEventListener("click",handleReset);
   footer.addEventListener("click",handleReset);
   function renderExport(){
     const formats={"pdf":{"label":"PDF","icon":"<svg class=\"ft-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 3h9l5 5v13H5zM14 3v6h5M8 14h8m-8 3h6\"/></svg>"},"html":{"label":"HTML","icon":"<svg class=\"ft-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m8 7-5 5 5 5m8-10 5 5-5 5m-3-12-2 14\"/></svg>"},"csv":{"label":"CSV","icon":"<svg class=\"ft-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3 10h18M3 14h18M9 5v14m6-14v14\"/></svg>"},"json":{"label":"JSON","icon":"<svg class=\"ft-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M10 5H8a2 2 0 0 0-2 2v3l-2 2 2 2v3a2 2 0 0 0 2 2h2m4-14h2a2 2 0 0 1 2 2v3l2 2-2 2v3a2 2 0 0 1-2 2h-2\"/></svg>"},"md":{"label":"Markdown","icon":"<svg class=\"ft-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 17V7l5 5 5-5v10m5-10v9m-3-3 3 3 3-3\"/></svg>"}};
@@ -676,7 +704,7 @@ function mount(table, options = {}) {
     }
     if(filterAction==="apply"){
       active=new Map([...draft].filter(([,values])=>values.size).map(([id,values])=>[id,new Set(values)]));
-      page=0;renderRows();
+      page=0;persistFilters();renderRows();
       for(const detail of filters.querySelectorAll("[data-ft-facet][open]"))detail.open=false;
       showNotice("Filters applied. "+matched.length+" matching "+(matched.length===1?"row.":"rows."));return;
     }
@@ -748,11 +776,11 @@ function mount(table, options = {}) {
       setPanel(next);
     }
   });
-  search.addEventListener("input",()=>{query=search.value.trim().toLocaleLowerCase();page=0;renderRows();showNotice("");});
+  search.addEventListener("input",()=>{query=search.value.trim().toLocaleLowerCase();page=0;persistFilters();renderRows();showNotice("");});
   applied.addEventListener("click",event=>{
     const key=event.target.closest("[data-ft-clear]")?.dataset.ftClear;
     if(!key)return;
-    active.delete(key);draft.delete(key);page=0;renderRows();
+    active.delete(key);draft.delete(key);page=0;persistFilters();renderRows();
     filterControlChanged();
   });
   footer.addEventListener("click",event=>{

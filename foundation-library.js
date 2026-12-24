@@ -15,7 +15,7 @@ function connectLibraryControls({search,menu,reset,explore}){
   usage.seconds+=30;
   save();
  }},30000);
- document.querySelector("#foundationTableResets").addEventListener("click",event=>{
+ document.querySelector("#foundationTableResets")?.addEventListener("click",event=>{
   const mode=event.target.closest("[data-page-reset]")?.dataset.pageReset;
   if(!mode)return;
   if(mode==="filters")reset();
@@ -170,6 +170,7 @@ function connectLibraryControls({search,menu,reset,explore}){
 
 function start(options){
 const prefKey="foundation-appearance-v1";
+const indiaWidthKey="india-library-content-width-v1";
 const themeOptions=[
  ["dashboard","Navy","Magic blue · Default","navy"],
  ["beige","Beige light","Warm & soft","beige"],
@@ -228,7 +229,8 @@ try{
  if(themeOptions.some(([key])=>key===theme)||(pref.custom&&theme==="custom"))pref.theme=theme;
  for(const key of ["glass"])if(typeof saved?.[key]==="boolean")pref[key]=saved[key];
  if(Number.isInteger(saved?.level)&&saved.level>=0&&saved.level<=100)pref.level=saved.level;
- if(["current","wide"].includes(saved?.width))pref.width=saved.width;
+ const width=localStorage.getItem(indiaWidthKey);
+ if(["current","wide"].includes(width))pref.width=width;
  if(Object.hasOwn(fontOptions,saved?.font))pref.font=saved.font;
  if(Number.isInteger(saved?.size)&&saved.size>=12&&saved.size<=22)pref.size=saved.size;
 }catch{}
@@ -276,7 +278,13 @@ function syncAppearance(save=false){
   button.setAttribute("aria-pressed",String(button.dataset.contentWidth===pref.width)));
  $("appearancePanel").querySelectorAll("[data-appearance-theme]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.appearanceTheme===pref.theme)));
  if(save){
-  try{localStorage.setItem(prefKey,JSON.stringify(pref));$("appearanceSaveStatus").textContent="Saved in this browser.";}
+  try{
+   const {width,...appearance}=pref;
+   const saved=JSON.parse(localStorage.getItem(prefKey)||"{}");
+   localStorage.setItem(prefKey,JSON.stringify({...saved,...appearance}));
+   localStorage.setItem(indiaWidthKey,width);
+   $("appearanceSaveStatus").textContent="Saved in this browser.";
+  }
   catch{$("appearanceSaveStatus").textContent="Applied for this page. The browser couldn’t save the preference.";}
  }
 }

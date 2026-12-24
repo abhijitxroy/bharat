@@ -186,7 +186,15 @@ body[data-library] .sidebar :is(.side-link,.nav-btn) svg{width:20px;height:20px;
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 body[data-library="books"] .main{margin-inline-start:var(--library-sidebar);min-width:0}
 body[data-library="books"] .wrap{max-width:var(--library-width);padding:18px clamp(15px,2vw,41px) 55px}
-body[data-library="india"] .shell{margin-inline-start:var(--library-sidebar);padding:18px clamp(15px,2vw,41px) 55px;max-width:calc(var(--library-width) + var(--library-sidebar))}
+body[data-library="india"] .shell{
+ margin-inline-start:var(--library-sidebar);padding:18px clamp(15px,2vw,41px) 55px;max-width:none
+}
+body[data-library="india"] .shell>:not(dialog,.foundation-guide){width:min(1760px,100%);margin-inline:auto}
+@media(min-width:769px){
+ html:not([data-content-width="wide"]) body[data-library="india"] .shell>:not(dialog,.foundation-guide){
+  width:min(1220px,calc(100% - clamp(32px,6vw,118px)))
+ }
+}
 body[data-library] :is(.hero,.quick-panel,.category-card,.panel,.stat,.search-panel){
  color:var(--ink);background:var(--library-surface);border:1px solid var(--line);
 }
@@ -272,3 +280,36 @@ body[data-library="india"] .india-map a.india-map-domain:is(:hover,:focus-visibl
 .india-map-path li{margin:0;display:flex;align-items:center;gap:8px}
 .india-map-path li:not(:last-child)::after{content:"→";color:var(--muted)}
 .india-map-path a:hover,.india-map-extra a:hover{border-color:var(--focus);text-decoration:none}
+
+body[data-library="india"] .india-map{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:12px}
+.india-map-banner,.india-map-overview{grid-column:1/-1}
+.india-map-panel{min-width:0;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--field)}
+.india-map-panel h3{margin:0 0 9px;font-size:15px;color:var(--ink)}
+.india-map-panel.india-map-extra{display:block}
+.india-map-extra>div{display:flex;flex-wrap:wrap;gap:7px}
+.india-domain-row{display:flex;align-items:center;padding-inline-start:5px}
+body[data-library="india"] .sidebar .india-domain-row .india-domain-link{flex:1;padding-inline-start:4px}
+body[data-library="india"] .sidebar .india-domain-link svg{color:#91e8f5}
+.india-domain-caret{width:27px;height:29px;display:grid;place-items:center;border:0;background:transparent;color:#91e8f5;border-radius:4px;cursor:pointer}
+.india-domain-caret[aria-expanded=true] svg{transform:rotate(90deg)}
+.india-domain-caret:hover{background:#a7cfef18}
+.ft-panel [data-ft-reset]{display:inline-flex;gap:5px;align-items:center}
+@media(max-width:760px){body[data-library="india"] .india-map{grid-template-columns:minmax(0,1fr)}}
+
+body[data-library="india"] .detail-panel{
+ margin:8px 0 0;background:var(--paper);color:var(--ink);border-color:var(--line);border-inline-start-color:var(--focus);
+}
+body[data-library="india"] :is(.detail-panel,.readme-content){
+ font-family:var(--foundation-font,system-ui,sans-serif);
+}
+body[data-library="india"] :is(.detail-panel,.readme-content) :is(h1,h2,h3,h4,h5,h6){color:var(--ink);border-color:var(--line)}
+body[data-library="india"] :is(.detail-panel,.readme-content) :is(p,li){font-size:var(--foundation-font-size,14px)}
+body[data-library="india"] :is(.detail-panel,.readme-content) :is(pre,blockquote,.mermaid){
+ background:var(--field);color:var(--ink);border-color:var(--line)
+}
+body[data-library="india"] :is(.detail-panel,.readme-content) blockquote{border-inline-start-color:var(--focus)}
+body[data-library="india"] :is(.detail-panel,.readme-content) pre code{background:transparent;color:inherit}
+body[data-library="india"] :is(.detail-panel,.readme-content) tr:nth-child(even){background:var(--paper)}
+body[data-library="india"] .detail-panel .detail-loading{color:var(--muted)}
+.india-topic-reader iframe{width:100%;min-height:650px;border:1px solid var(--line);border-radius:7px;background:var(--paper)}
+@media(max-width:580px){body[data-library="india"] .detail-panel{padding:12px}}
