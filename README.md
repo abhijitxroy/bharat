@@ -34,7 +34,7 @@
 
 ## 🗺️ Repository Overview
 
-![🗺️ India Knowledge Map](assets/repository-overview.png)
+![🗺️ Bharat Knowledge Map](assets/repository-overview.png)
 
 > One repository. Eleven knowledge domains, supported by dedicated resource, data, and analysis layers — covering thousands of years of Indian history, governance, and nation-building.
 

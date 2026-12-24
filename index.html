@@ -503,21 +503,21 @@ function indiaKnowledgeMap(){
  const link=(id,label)=>'<a data-map-domain href="#domain-'+escapeHtml(id)+'">'+escapeHtml(label)+'</a>';
  const groups=Object.entries(DOMAIN_META).filter(([,value])=>/^(0[1-9]|1[01])$/.test(value[0]));
  const stops=[
-  ["01","Ancient and modern India"],["02","Constitution and government"],["03","Democracy and elections"],
-  ["04","Economy"],["08","Society"],["05","National security"],["06","India and the world"]
+  ["01","Ancient and modern Bharat"],["02","Constitution and government"],["03","Democracy and elections"],
+  ["04","Economy"],["08","Society"],["05","National security"],["06","Bharat and the world"]
  ];
- const image=(src,width,height,alt)=>'<img class="india-map-art" src="./'+src+'" width="'+width+'" height="'+height+'" alt="'+escapeHtml(alt)+'" decoding="async">';
+ const image=(src,width,height,alt)=>'<img class="india-map-art" src="./'+src+'?v=bharat-labels" width="'+width+'" height="'+height+'" alt="'+escapeHtml(alt)+'" decoding="async">';
  return '<section class="india-map" aria-labelledby="indiaMapTitle"><header class="india-map-banner"><div>'+
-  '<h2 id="indiaMapTitle">India Knowledge Map</h2><p>From ancient civilization to modern democracy</p></div>'+art(indiaMapIcons[0])+'</header>'+
+  '<h2 id="indiaMapTitle">Bharat Knowledge Map</h2><p>From ancient civilization to modern democracy</p></div>'+art(indiaMapIcons[0])+'</header>'+
   '<section class="india-map-panel india-map-overview" aria-label="Repository overview"><h3>Repository overview</h3><div class="india-map-domains">'+groups.map(([id,[number,title,description]],index)=>
    '<a class="india-map-domain" data-map-domain href="#domain-'+escapeHtml(id)+'">'+art(indiaMapIcons[index])+
    '<strong>'+escapeHtml(title)+'</strong><small>'+escapeHtml(description)+'</small></a>'
   ).join("")+'</div></section>'+
   '<div class="india-map-illustrations">'+
   '<section class="india-map-panel india-map-visual" aria-labelledby="indiaMapGraphic"><h3 id="indiaMapGraphic">Knowledge map</h3><figure>'+
-  image("bharat-knowledge-map.webp",534,318,"India at the centre of ten connected themes, from history and governance to science, society and the states.")+'</figure></section>'+
+  image("bharat-knowledge-map.webp",534,318,"Bharat at the centre of ten connected themes, from history and governance to science, society and the states.")+'</figure></section>'+
   '<section class="india-map-panel india-map-visual india-map-path" aria-labelledby="indiaMapPath"><h3 id="indiaMapPath">Learning journey</h3><figure>'+
-  image("bharat-learning-journey.webp",455,299,"An illustrated route from ancient and modern India through the Constitution, government, and contemporary public life.")+
+  image("bharat-learning-journey.webp",455,299,"An illustrated route from ancient and modern Bharat through the Constitution, government, and contemporary public life.")+
   '</figure><details class="india-map-topics"><summary>Browse learning topics</summary><ol>'+
   stops.map(([number,label])=>'<li>'+link(key(number),label)+'</li>').join("")+'</ol></details></section>'+
   '<section class="india-map-panel india-map-visual india-map-journey" aria-labelledby="indiaMapJourney"><h3 id="indiaMapJourney">Repository journey</h3><figure>'+
