@@ -96,7 +96,7 @@ mark{background:#ffe45c;color:#172033;border-radius:2px;padding:0 1px;font-weigh
 .sidebar #sideDomainLinks .india-domain-caret:is(:hover,:focus-visible){background:#a7cfef18}
 .sidebar #sideDomainLinks .library-branches[hidden]{display:none}
 </style>
-<link rel="stylesheet" href="./foundation-library.css?v=bharat-panels-2">
+<link rel="stylesheet" href="./foundation-library.css?v=bharat-panels-3">
 </head>
 <body data-library="india">
 <aside class="sidebar" id="sidebar">
@@ -397,7 +397,8 @@ function indiaKnowledgeMap(){
   image("bharat-knowledge-map.webp",534,318,"India at the centre of ten connected themes, from history and governance to science, society and the states.")+'</figure></section>'+
   '<section class="india-map-panel india-map-visual india-map-path" aria-labelledby="indiaMapPath"><h3 id="indiaMapPath">Learning journey</h3><figure>'+
   image("bharat-learning-journey.webp",455,299,"An illustrated route from ancient and modern India through the Constitution, government, and contemporary public life.")+
-  '</figure><ol>'+stops.map(([number,label])=>'<li>'+link(key(number),label)+'</li>').join("")+'</ol></section>'+
+  '</figure><details class="india-map-topics"><summary>Browse learning topics</summary><ol>'+
+  stops.map(([number,label])=>'<li>'+link(key(number),label)+'</li>').join("")+'</ol></details></section>'+
   '<section class="india-map-panel india-map-visual india-map-journey" aria-labelledby="indiaMapJourney"><h3 id="indiaMapJourney">Repository journey</h3><figure>'+
   image("bharat-repository-journey.webp",392,314,"The eleven core domains beside an Ashoka Chakra.")+
   '</figure><div class="india-map-extra"><strong>Also in the library</strong>'+link("14-qna","Questions & Answers")+

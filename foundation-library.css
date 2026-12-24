@@ -275,12 +275,16 @@ body[data-library="india"] .india-map a.india-map-domain:is(:hover,:focus-visibl
 .india-map-domain:nth-child(5n+5){--map-tone:light-dark(#9a3657,#ff9eb3)}
 .india-map-extra{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
 .india-map-extra strong{color:var(--ink)}
-.india-map-extra a,.india-map-path a{border:1px solid var(--line);border-radius:6px;background:var(--field);padding:3px 7px}
-.india-map-path ol{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;padding:0;margin:7px 0 0;list-style:none}
-.india-map-path li{margin:0;display:flex;align-items:center;gap:8px}
-.india-map-path li:not(:last-child)::after{content:"→";color:var(--muted)}
-.india-map-path a:hover,.india-map-extra a:hover{border-color:var(--focus);text-decoration:none}
-
+.india-map-extra a{border:1px solid var(--line);border-radius:6px;background:var(--field);padding:3px 7px}
+.india-map-extra a:hover{border-color:var(--focus);text-decoration:none}
+.india-map-topics{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+.india-map-topics summary{width:fit-content;color:var(--focus);font-size:.88em;font-weight:600;cursor:pointer}
+.india-map-topics summary::marker{color:var(--muted)}
+body[data-library="india"] .india-map-topics ol{list-style:none;margin:5px 0 0 5px;padding:0 0 0 11px;border-inline-start:1px solid var(--line)}
+body[data-library="india"] .india-map-topics li{position:relative;margin:0;font-size:.9em;line-height:1.45}
+.india-map-topics li::before{content:"";position:absolute;inset-inline-start:-15px;inset-block-start:11px;width:6px;height:6px;border-radius:50%;background:var(--focus)}
+body[data-library="india"] .india-map-topics a{display:inline-block;padding:4px 0;color:var(--ink);font-weight:500}
+body[data-library="india"] .india-map-topics a:hover{color:var(--focus);text-decoration:underline}
 body[data-library="india"] .india-map{grid-template-columns:minmax(0,1fr);gap:14px;container:india-map-layout/inline-size}
 .india-map-panel{min-width:0;padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
 .india-map-panel h3{margin:0 0 12px;font-size:16px;color:var(--ink)}
