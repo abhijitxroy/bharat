@@ -96,7 +96,7 @@ mark{background:#ffe45c;color:#172033;border-radius:2px;padding:0 1px;font-weigh
 .sidebar #sideDomainLinks .india-domain-caret:is(:hover,:focus-visible){background:#a7cfef18}
 .sidebar #sideDomainLinks .library-branches[hidden]{display:none}
 </style>
-<link rel="stylesheet" href="./foundation-library.css?v=bharat-routes-1">
+<link rel="stylesheet" href="./foundation-library.css?v=bharat-topbar-1">
 </head>
 <body data-library="india">
 <aside class="sidebar" id="sidebar">
@@ -112,8 +112,15 @@ mark{background:#ffe45c;color:#172033;border-radius:2px;padding:0 1px;font-weigh
  </nav>
 </aside>
 <div class="side-overlay" id="sideOverlay" onclick="toggleSidebar(false)"></div>
-<button class="mobile-menu" type="button" onclick="toggleSidebar()">☰ Menu</button>
-<main class="shell" id="top"><header class="library-topbar"><span>India Knowledge Library</span><div class="library-site-controls"><button type="button" id="quickGuideButton" aria-label="Quick tour" title="Quick tour" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 4h4M8 14c0-2-2-3-2-6a6 6 0 1 1 12 0c0 3-2 4-2 6l-.5 1H8.5z"/></svg></button><button type="button" id="librarySettingsButton" aria-label="Settings" title="Settings" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2m0-14-2 2M7 17l-2 2"/></svg></button><button type="button" id="themeToggle" aria-label="Appearance" title="Appearance" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button></div></header><dialog id="appearancePanel" class="appearance-dialog" aria-labelledby="appearanceTitle">
+<main class="shell" id="top"><header class="library-topbar">
+ <button class="mobile-menu" type="button" aria-label="Navigation menu" aria-controls="sidebar" aria-expanded="false" onclick="toggleSidebar()">☰</button>
+ <div class="crumb" id="indiaTopBreadcrumb">Bharat / Overview</div>
+ <div class="library-site-controls">
+  <button type="button" id="quickGuideButton" class="quick-guide-trigger" aria-label="Quick tour" title="Quick tour" aria-haspopup="dialog" aria-controls="quickGuideDialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 3h4m-2-18a6 6 0 0 0-4 10.5c.7.6 1 1.3 1 2.5h6c0-1.2.3-1.9 1-2.5A6 6 0 0 0 12 3Z"/></svg></button>
+  <button type="button" id="librarySettingsButton" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="indiaSettingsPanel" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 3-.5 2.2-1.4.8-2.2-.7-2 3.4 1.7 1.5v1.6L4 13.3l2 3.4 2.2-.7 1.4.8.4 2.2h4l.5-2.2 1.4-.8 2.2.7 2-3.4-1.7-1.5v-1.6L20 8.7l-2-3.4-2.2.7-1.4-.8-.4-2.2z"/><circle cx="12" cy="11" r="2.5"/></svg></button>
+  <button type="button" id="themeToggle" aria-label="Appearance" title="Appearance" aria-haspopup="dialog" aria-controls="appearancePanel" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+ </div>
+</header><dialog id="appearancePanel" class="appearance-dialog" aria-labelledby="appearanceTitle">
 <header class="appearance-head"><h2 id="appearanceTitle">Appearance</h2><button type="button" id="closeAppearance" class="appearance-close" aria-label="Close appearance">×</button></header>
 <div class="appearance-preferences">
  <fieldset><legend>Content width</legend><div class="appearance-width"><button type="button" data-content-width="current"><strong>Current</strong><small>Comfortable page and reader width</small></button><button type="button" data-content-width="wide"><strong>Wide</strong><small>More room for pages and tables</small></button></div></fieldset>
@@ -203,7 +210,7 @@ mark{background:#ffe45c;color:#172033;border-radius:2px;padding:0 1px;font-weigh
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
 <script src="./foundation-tables.js"></script>
-<script src="./foundation-library.js"></script>
+<script src="./foundation-library.js?v=bharat-topbar-1"></script>
 <script>
 const OWNER="abhijitxroy",REPO="india",BRANCH="main";
 const EXCLUDED=new Set(["readme.md","changelog.md","contributing.md","security.md","todo.md"]);
@@ -317,6 +324,10 @@ function renderIndiaRoute({scroll=true,preview}={}){
  const isTopic=route.kind==="topic";
  const child=parent?.rows.find(row=>row.collectionKey===route.collection);
  const entry=route.kind==="entry",home=route.kind==="home";
+ const context=home?["Overview"]:record?
+  [record.domain,...(record.collectionKey===record.domainKey?[]:[record.collection]),record.title]:
+  parent?[parent.title,...(isTopic&&child?[child.collection]:[])]:[entry?"Article":"Topic catalogue"];
+ $("indiaTopBreadcrumb").textContent=["Bharat",...context].join(" / ");
  for(const part of document.querySelectorAll("[data-india-home]"))part.hidden=!home;
  $("catalogue").hidden=home||entry;
  $("indiaEntry").hidden=!entry;
@@ -613,7 +624,7 @@ const resetIndiaSearch=()=>{
  applyFilters();
 };
 $("indiaClearSearch").onclick=resetIndiaSearch;
-$("sideDomainLinks").addEventListener("click",event=>{
+$("sideNav").addEventListener("click",event=>{
  const caret=event.target.closest(".india-domain-caret");
  if(caret){
   const branch=document.getElementById(caret.getAttribute("aria-controls"));

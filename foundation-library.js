@@ -29,6 +29,7 @@ function connectLibraryControls({search,menu,reset,explore,prepareTourTarget,res
  });
  const settings=document.createElement("dialog");
  settings.className="library-settings";
+ settings.id="indiaSettingsPanel";
  settings.setAttribute("aria-labelledby","librarySettingsTitle");
  settings.innerHTML='<header><h2 id="librarySettingsTitle">Settings</h2><button type="button" data-library-close aria-label="Close settings">×</button></header><nav aria-label="Personal tools"></nav><div class="library-personal"></div>';
  const views={favorites:"Favorites",todo:"To-do",diary:"My Diary",usage:"Usage"};

@@ -189,9 +189,9 @@ body[data-library="books"] .wrap{max-width:var(--library-width);padding:18px cla
 body[data-library="india"] .shell{
  margin-inline-start:var(--library-sidebar);padding:18px clamp(15px,2vw,41px) 55px;max-width:none
 }
-body[data-library="india"] .shell>:not(dialog,.foundation-guide){width:min(1760px,100%);margin-inline:auto}
+body[data-library="india"] .shell>:not(dialog,.foundation-guide,.library-topbar){width:min(1760px,100%);margin-inline:auto}
 @media(min-width:769px){
- html:not([data-content-width="wide"]) body[data-library="india"] .shell>:not(dialog,.foundation-guide){
+ html:not([data-content-width="wide"]) body[data-library="india"] .shell>:not(dialog,.foundation-guide,.library-topbar){
   width:min(1220px,calc(100% - clamp(32px,6vw,118px)))
  }
 }
@@ -344,3 +344,23 @@ body[data-library="india"] .detail-panel .detail-loading{color:var(--muted)}
 .india-topic-reader{margin-top:8px}
 body[data-library="india"] a.open-btn{display:inline-block;text-decoration:none}
 body[data-library="india"] .controls:has(#domainFilter[hidden]){grid-template-columns:minmax(120px,200px)}
+
+body[data-library="india"] .shell{--india-gutter:clamp(15px,2vw,41px);padding-inline:var(--india-gutter)}
+body[data-library="india"] .shell>.library-topbar{
+ width:calc(100% + 2 * var(--india-gutter));margin:-18px calc(-1 * var(--india-gutter)) 18px;
+ height:62px;min-height:62px;padding:0 30px;gap:15px;border-radius:0;justify-content:flex-start
+}
+body[data-library="india"] .library-topbar .crumb{color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body[data-library="india"] .library-site-controls{margin-inline-start:auto;flex:none;gap:6px}
+body[data-library="india"] .library-site-controls button,
+body[data-library="india"] .library-topbar .mobile-menu{
+ width:36px;height:36px;justify-content:center;padding:0;border-radius:5px;
+}
+body[data-library="india"] .library-site-controls .quick-guide-trigger{border-color:color-mix(in srgb,currentColor 40%,var(--line));background:color-mix(in srgb,currentColor 13%,var(--field))}
+@media(max-width:768px){
+ body[data-library="india"] .shell>.library-topbar{gap:8px;padding-inline:12px}
+ body[data-library="india"] .library-topbar .crumb{display:none}
+ body[data-library="india"] .library-topbar .mobile-menu{
+  display:inline-flex;align-items:center;position:static;background:var(--field);color:var(--focus);border:1px solid var(--line)
+ }
+}
