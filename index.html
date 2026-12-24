@@ -87,8 +87,16 @@ mark{background:#ffe45c;color:#172033;border-radius:2px;padding:0 1px;font-weigh
 @media(max-width:1000px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:768px){.sidebar{width:min(285px,86vw);transform:translateX(-105%);visibility:hidden;transition:transform .2s,visibility .2s;box-shadow:8px 0 24px #0003}.sidebar.mobile-open{transform:translateX(0);visibility:visible}.shell{margin-left:0;padding-top:65px}.mobile-menu{display:block}.side-overlay.active{display:block;position:fixed;inset:0;background:#07142670;z-index:90}}
 @media(max-width:650px){.shell{padding:65px 13px 60px}.hero{padding:23px 20px}.stats{gap:8px}.stat{padding:13px}.stat-value{font-size:24px}.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.quick{min-height:60px;padding:9px}.controls{grid-template-columns:1fr}.panel{padding:13px}.section-head{margin-top:22px}}
+.sidebar #sideDomainLinks .india-domain-row{display:flex;align-items:center;min-height:38px;padding-inline-start:5px}
+.sidebar #sideDomainLinks .india-domain-row .india-domain-link{display:flex;align-items:center;gap:7px;flex:1;min-width:0;padding-inline:4px 11px}
+.sidebar #sideDomainLinks .india-domain-link svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:#91e8f5;margin:0}
+.sidebar #sideDomainLinks .india-domain-caret{width:27px;height:29px;flex:none;display:grid;place-items:center;border:0;padding:0;background:transparent;color:#91e8f5;border-radius:4px;cursor:pointer}
+.sidebar #sideDomainLinks .india-domain-caret svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sidebar #sideDomainLinks .india-domain-caret[aria-expanded=true] svg{transform:rotate(90deg)}
+.sidebar #sideDomainLinks .india-domain-caret:is(:hover,:focus-visible){background:#a7cfef18}
+.sidebar #sideDomainLinks .library-branches[hidden]{display:none}
 </style>
-<link rel="stylesheet" href="./foundation-library.css">
+<link rel="stylesheet" href="./foundation-library.css?v=bharat-panels-2">
 </head>
 <body data-library="india">
 <aside class="sidebar" id="sidebar">
@@ -377,16 +385,23 @@ function indiaKnowledgeMap(){
   ["01","Ancient and modern India"],["02","Constitution and government"],["03","Democracy and elections"],
   ["04","Economy"],["08","Society"],["05","National security"],["06","India and the world"]
  ];
+ const image=(src,width,height,alt)=>'<img class="india-map-art" src="./'+src+'" width="'+width+'" height="'+height+'" alt="'+escapeHtml(alt)+'" decoding="async">';
  return '<section class="india-map" aria-labelledby="indiaMapTitle"><header class="india-map-banner"><div>'+
   '<h2 id="indiaMapTitle">India Knowledge Map</h2><p>From ancient civilization to modern democracy</p></div>'+art(indiaMapIcons[0])+'</header>'+
   '<section class="india-map-panel india-map-overview" aria-label="Repository overview"><h3>Repository overview</h3><div class="india-map-domains">'+groups.map(([id,[number,title,description]],index)=>
    '<a class="india-map-domain" data-map-domain href="#domain-'+escapeHtml(id)+'">'+art(indiaMapIcons[index])+
    '<strong>'+escapeHtml(title)+'</strong><small>'+escapeHtml(description)+'</small></a>'
   ).join("")+'</div></section>'+
-  '<section class="india-map-panel india-map-path" aria-labelledby="indiaMapPath"><h3 id="indiaMapPath">Learning journey</h3><ol>'+
-  stops.map(([number,label])=>'<li>'+link(key(number),label)+'</li>').join("")+'</ol></section>'+
-  '<section class="india-map-panel india-map-extra" aria-labelledby="indiaMapExtra"><h3 id="indiaMapExtra">Also in the library</h3>'+
-  '<div>'+link("14-qna","Questions & Answers")+link("science-and-technology","Nuclear Energy Collection")+'</div></section></section>';
+  '<div class="india-map-illustrations">'+
+  '<section class="india-map-panel india-map-visual" aria-labelledby="indiaMapGraphic"><h3 id="indiaMapGraphic">Knowledge map</h3><figure>'+
+  image("bharat-knowledge-map.webp",534,318,"India at the centre of ten connected themes, from history and governance to science, society and the states.")+'</figure></section>'+
+  '<section class="india-map-panel india-map-visual india-map-path" aria-labelledby="indiaMapPath"><h3 id="indiaMapPath">Learning journey</h3><figure>'+
+  image("bharat-learning-journey.webp",455,299,"An illustrated route from ancient and modern India through the Constitution, government, and contemporary public life.")+
+  '</figure><ol>'+stops.map(([number,label])=>'<li>'+link(key(number),label)+'</li>').join("")+'</ol></section>'+
+  '<section class="india-map-panel india-map-visual india-map-journey" aria-labelledby="indiaMapJourney"><h3 id="indiaMapJourney">Repository journey</h3><figure>'+
+  image("bharat-repository-journey.webp",392,314,"The eleven core domains beside an Ashoka Chakra.")+
+  '</figure><div class="india-map-extra"><strong>Also in the library</strong>'+link("14-qna","Questions & Answers")+
+  link("science-and-technology","Nuclear Energy Collection")+'</div></section></div></section>';
 }
 const indiaDiagramSources=new WeakMap();
 let indiaDiagramQueue=Promise.resolve();

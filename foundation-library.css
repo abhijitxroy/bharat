@@ -281,20 +281,38 @@ body[data-library="india"] .india-map a.india-map-domain:is(:hover,:focus-visibl
 .india-map-path li:not(:last-child)::after{content:"→";color:var(--muted)}
 .india-map-path a:hover,.india-map-extra a:hover{border-color:var(--focus);text-decoration:none}
 
-body[data-library="india"] .india-map{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:12px}
-.india-map-banner,.india-map-overview{grid-column:1/-1}
-.india-map-panel{min-width:0;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--field)}
-.india-map-panel h3{margin:0 0 9px;font-size:15px;color:var(--ink)}
-.india-map-panel.india-map-extra{display:block}
-.india-map-extra>div{display:flex;flex-wrap:wrap;gap:7px}
-.india-domain-row{display:flex;align-items:center;padding-inline-start:5px}
-body[data-library="india"] .sidebar .india-domain-row .india-domain-link{flex:1;padding-inline-start:4px}
-body[data-library="india"] .sidebar .india-domain-link svg{color:#91e8f5}
-.india-domain-caret{width:27px;height:29px;display:grid;place-items:center;border:0;background:transparent;color:#91e8f5;border-radius:4px;cursor:pointer}
-.india-domain-caret[aria-expanded=true] svg{transform:rotate(90deg)}
-.india-domain-caret:hover{background:#a7cfef18}
+body[data-library="india"] .india-map{grid-template-columns:minmax(0,1fr);gap:14px;container:india-map-layout/inline-size}
+.india-map-panel{min-width:0;padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.india-map-panel h3{margin:0 0 12px;font-size:16px;color:var(--ink)}
+.india-map-overview{container:india-map-overview/inline-size}
+.india-map-domains{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;--map-columns:4}
+body[data-library="india"] .india-map a.india-map-domain{
+ flex:0 0 calc((100% - (var(--map-columns) - 1)*10px)/var(--map-columns));min-width:0;min-height:96px;
+ padding:12px;gap:6px 10px;align-content:start
+}
+.india-map-domain strong{font-size:15px}
+.india-map-domain svg{width:24px;height:24px}
+.india-map-domain small{font-size:12px;line-height:1.4}
+@container india-map-overview (max-width:920px){.india-map-domains{--map-columns:3}}
+@container india-map-overview (max-width:650px){.india-map-domains{--map-columns:2}}
+@container india-map-overview (max-width:370px){.india-map-domains{--map-columns:1}}
+.india-map-illustrations{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.india-map-visual{isolation:isolate}
+.india-map-visual figure{margin:0;display:grid;place-items:center;min-width:0}
+body[data-library="india"] .india-map img.india-map-art{margin:0;width:100%;max-width:620px;height:auto;box-shadow:none;border-radius:0;mix-blend-mode:multiply}
+html[data-theme="dashboard"] body[data-library="india"] .india-map img.india-map-art{filter:invert(1) hue-rotate(180deg);mix-blend-mode:screen}
+body[data-library="india"] .india-map-visual .india-map-extra{margin-top:11px;font-size:12px}
+body[data-library="india"] .india-map-visual .india-map-extra strong{flex-basis:100%}
+@container india-map-layout (min-width:700px){
+ .india-map-illustrations{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .india-map-journey{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px;align-items:center}
+ .india-map-journey h3{grid-column:1/-1}
+}
+@container india-map-layout (min-width:1310px){
+ .india-map-illustrations{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .india-map-journey{grid-column:auto;display:block}
+}
 .ft-panel [data-ft-reset]{display:inline-flex;gap:5px;align-items:center}
-@media(max-width:760px){body[data-library="india"] .india-map{grid-template-columns:minmax(0,1fr)}}
 
 body[data-library="india"] .detail-panel{
  margin:8px 0 0;background:var(--paper);color:var(--ink);border-color:var(--line);border-inline-start-color:var(--focus);
