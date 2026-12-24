@@ -228,9 +228,21 @@ function viewKey(table, columns, name) {
   const ordinal = table.dataset.tableOrdinal || "";
   return "foundation-table-v1:" + scope + ":" + ordinal + ":" + header;
 }
+function readTableSetting(key){
+  const current=localStorage.getItem(key);
+  if(current!==null)return current;
+  const legacyKey=key.replace(/^foundation-table-v1:bharat:/,"foundation-table-v1:india:");
+  if(legacyKey===key)return null;
+  const legacy=localStorage.getItem(legacyKey);
+  if(legacy!==null){
+    localStorage.setItem(key,legacy);
+    localStorage.removeItem(legacyKey);
+  }
+  return legacy;
+}
 function readView(key, defaults) {
   try {
-    const saved = JSON.parse(localStorage.getItem(key));
+    const saved = JSON.parse(readTableSetting(key));
     if (!saved) return defaults();
     const base = defaults(), ids = new Set(base.order);
     const choose = value => Array.isArray(value) ? unique(value.filter(id => ids.has(id))) : [];
@@ -261,7 +273,7 @@ function normalizedHead(table) {
 }
 
 const tablesCanSave=(()=>{
-  const probe="india-table-storage-check";
+  const probe="bharat-table-storage-check";
   try{localStorage.setItem(probe,"1");localStorage.removeItem(probe);return true;}catch{return false;}
 })();
 function mount(table, options = {}) {
@@ -288,7 +300,7 @@ function mount(table, options = {}) {
   const filterKey=key+":applied-filters";
   if(tablesCanSave){
     try{
-      const saved=JSON.parse(localStorage.getItem(filterKey));
+      const saved=JSON.parse(readTableSetting(filterKey));
       if(typeof saved?.query==="string")query=saved.query;
       if(Array.isArray(saved?.active)){
         for(const item of saved.active){

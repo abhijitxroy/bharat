@@ -96,11 +96,11 @@ mark{background:#ffe45c;color:#172033;border-radius:2px;padding:0 1px;font-weigh
 .sidebar #sideDomainLinks .india-domain-caret:is(:hover,:focus-visible){background:#a7cfef18}
 .sidebar #sideDomainLinks .library-branches[hidden]{display:none}
 </style>
-<link rel="stylesheet" href="./foundation-library.css?v=bharat-topbar-1">
+<link rel="stylesheet" href="./foundation-library.css?v=bharat-repo-1">
 </head>
-<body data-library="india">
+<body data-library="bharat">
 <aside class="sidebar" id="sidebar">
- <div class="brand"><h2>India Knowledge</h2><p>Structured reference · India</p></div>
+ <div class="brand"><h2>Bharat</h2><p>Structured reference · India</p></div>
  <nav id="sideNav">
   <div class="side-group">Library navigation</div>
   <a class="side-link" href="#top">Home</a>
@@ -153,7 +153,7 @@ mark{background:#ffe45c;color:#172033;border-radius:2px;padding:0 1px;font-weigh
 <div class="search-line india-search" role="search"><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="globalSearch" aria-label="Search topics" class="control" type="search" placeholder="Search topics… try a typo, e.g. 'parliment'" autocomplete="off"><button type="button" id="indiaClearSearch" aria-label="Clear search and filters" title="Clear search and filters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
 <header class="hero" data-india-home>
  <div class="kicker">INDIA · KNOWLEDGE SYSTEM</div>
- <h1>India Knowledge Library</h1>
+ <h1>Bharat Knowledge Library</h1>
  <p>Explore India's history, Constitution, governance, politics, economy, national security, foreign policy, science, society, states and notable personalities through one structured knowledge index.</p>
  <div class="hero-meta"><span class="pill">11 core domains</span><span class="pill">Topic-based navigation</span><span class="pill">Searchable catalogue</span></div>
 </header>
@@ -198,7 +198,7 @@ mark{background:#ffe45c;color:#172033;border-radius:2px;padding:0 1px;font-weigh
  <article class="india-topic-reader"><div id="indiaEntryContent" class="detail-panel"></div></article>
 </section>
 
-<footer class="footer"><span>India Knowledge Library · Read-only catalogue</span></footer>
+<footer class="footer"><span>Bharat Knowledge Library · Read-only catalogue</span></footer>
 </main>
 <div class="floating" aria-label="Page navigation">
  <div class="quick-panel" id="quickPanel"><a href="#top">Home</a><a href="#repoDashboard">Overview</a><a href="#quicknav">Explore all domains</a><a href="#catalogue">Topic catalogue</a><div id="floatingDomainLinks"></div></div>
@@ -209,10 +209,11 @@ mark{background:#ffe45c;color:#172033;border-radius:2px;padding:0 1px;font-weigh
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
-<script src="./foundation-tables.js"></script>
-<script src="./foundation-library.js?v=bharat-topbar-1"></script>
+<script src="./foundation-tables.js?v=bharat-repo-1"></script>
+<script src="./foundation-library.js?v=bharat-repo-1"></script>
 <script>
-const OWNER="abhijitxroy",REPO="india",BRANCH="main";
+const OWNER="abhijitxroy",BRANCH="main";
+const REPO=(location.hostname===OWNER+".github.io"?location.pathname.split("/")[1]:"")||"bharat";
 const EXCLUDED=new Set(["readme.md","changelog.md","contributing.md","security.md","todo.md"]);
 const DOMAIN_META={
  "01-foundations":["01","Foundations","History · Modern India · Geography"],
@@ -391,7 +392,7 @@ function renderTable(s,q){
  if(grid)grid.replaceRows(tbody.rows);
  else{
   table.tBodies[0].append(...tbody.rows);
-  indiaTables.set(table,FoundationTables.mount(table,{key:"india:"+s.key,caption:s.title+" catalogue"}));
+  indiaTables.set(table,FoundationTables.mount(table,{key:"bharat:"+s.key,caption:s.title+" catalogue"}));
  }
  section.querySelector(".domain-count").textContent=rows.length.toLocaleString("en-IN")+" shown";
 }
@@ -562,7 +563,7 @@ async function loadReadme(){
     const container=overviewImage.parentElement;
     (container?.tagName==="P"&&container.childNodes.length===1?container:overviewImage).replaceWith(block.content);
    }
-   FoundationTables.enhance(target,"india:overview");
+   FoundationTables.enhance(target,"bharat:overview");
  }catch(e){target.innerHTML='<div class="detail-loading">Unable to load README.md: '+escapeHtml(e.message)+'.</div>'}
 }
 function toggleSidebar(force){
@@ -585,7 +586,7 @@ async function loadIndiaDocument(panel,path,generation){
    }else{
      panel.innerHTML=renderMarkdown(content);
      fixMarkdownAssets(panel,path);
-     FoundationTables.enhance(panel,"india:article:"+path);
+     FoundationTables.enhance(panel,"bharat:article:"+path);
    }
  }catch(e){if(generation===routeGeneration)panel.innerHTML='<div class="detail-loading">Unable to load this document: '+escapeHtml(e.message)+'. Please try again.</div>'}
 }
@@ -597,7 +598,7 @@ async function load(){
  try{
   const live=fetch(`https://api.github.com/repos/${OWNER}/${REPO}/git/trees/${BRANCH}?recursive=1`,{headers:{Accept:"application/vnd.github+json"},signal:AbortSignal.timeout(6500)});
   const dataFrom=async result=>{if(!result.ok)throw new Error("HTTP "+result.status);const data=await result.json();if(!Array.isArray(data.tree)||data.truncated)throw new Error("Incomplete document index");return data;};
-  let data;try{data=await dataFrom(await live);}catch{data=await dataFrom(await fetch("./india-catalogue.json"));}
+  let data;try{data=await dataFrom(await live);}catch{data=await dataFrom(await fetch("./bharat-catalogue.json"));}
   const paths=data.tree.filter(x=>x.type==="blob").map(x=>x.path);
   records=paths.filter(p=>p!=="index.html"&&/\.(md|html)$/i.test(p)&&!EXCLUDED.has(p.split("/").pop().toLowerCase())&&!p.split("/").pop().startsWith(".")).map(makeRecord);
   for(const record of records)recordByPath.set(record.path,record);

@@ -1,4 +1,4 @@
-# 🇮🇳 India
+# 🇮🇳 Bharat
 
 ![Status](https://img.shields.io/badge/status-active-success)
 
@@ -7,6 +7,8 @@
 ![Language](https://img.shields.io/badge/language-simple%20english-orange)
 
 > A structured knowledge repository for understanding India from ancient civilization to modern democracy.
+
+[Open the Bharat Knowledge Library](https://abhijitxroy.github.io/bharat/)
 
 ## 📑 Table of Contents
 

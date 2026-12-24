@@ -4,7 +4,15 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 function connectLibraryControls({search,menu,reset,explore,prepareTourTarget,restoreTourView}){
  const namespace=document.body.dataset.library+"-library-tools-v1";
  let state={favorites:[],tasks:[],diary:"",days:{}};
- try{state={...state,...JSON.parse(localStorage.getItem(namespace))};}catch{}
+ try{
+  const saved=localStorage.getItem(namespace)??localStorage.getItem("india-library-tools-v1");
+  state={...state,...JSON.parse(saved)};
+  const oldSource="https://github.com/abhijitxroy/india/";
+  const oldSite="https://abhijitxroy.github.io/india/";
+  state.favorites=state.favorites.map(item=>({...item,url:item.url.startsWith(oldSource)?
+   "https://github.com/abhijitxroy/bharat/"+item.url.slice(oldSource.length):item.url.startsWith(oldSite)?
+   "https://abhijitxroy.github.io/bharat/"+item.url.slice(oldSite.length):item.url}));
+ }catch{}
  function save(){try{localStorage.setItem(namespace,JSON.stringify(state));}catch{}}
  const today=new Date().toLocaleDateString("en-CA");
  const day=state.days[today] ||= {visits:0,seconds:0};
@@ -173,7 +181,7 @@ function connectLibraryControls({search,menu,reset,explore,prepareTourTarget,res
 
 function start(options){
 const prefKey="foundation-appearance-v1";
-const indiaWidthKey="india-library-content-width-v1";
+const bharatWidthKey="bharat-library-content-width-v1";
 const themeOptions=[
  ["dashboard","Navy","Magic blue · Default","navy"],
  ["beige","Beige light","Warm & soft","beige"],
@@ -232,7 +240,7 @@ try{
  if(themeOptions.some(([key])=>key===theme)||(pref.custom&&theme==="custom"))pref.theme=theme;
  for(const key of ["glass"])if(typeof saved?.[key]==="boolean")pref[key]=saved[key];
  if(Number.isInteger(saved?.level)&&saved.level>=0&&saved.level<=100)pref.level=saved.level;
- const width=localStorage.getItem(indiaWidthKey);
+ const width=localStorage.getItem(bharatWidthKey)??localStorage.getItem("india-library-content-width-v1");
  if(["current","wide"].includes(width))pref.width=width;
  if(Object.hasOwn(fontOptions,saved?.font))pref.font=saved.font;
  if(Number.isInteger(saved?.size)&&saved.size>=12&&saved.size<=22)pref.size=saved.size;
@@ -285,7 +293,7 @@ function syncAppearance(save=false){
    const {width,...appearance}=pref;
    const saved=JSON.parse(localStorage.getItem(prefKey)||"{}");
    localStorage.setItem(prefKey,JSON.stringify({...saved,...appearance}));
-   localStorage.setItem(indiaWidthKey,width);
+   localStorage.setItem(bharatWidthKey,width);
    $("appearanceSaveStatus").textContent="Saved in this browser.";
   }
   catch{$("appearanceSaveStatus").textContent="Applied for this page. The browser couldn’t save the preference.";}
