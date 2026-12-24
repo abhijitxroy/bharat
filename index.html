@@ -96,7 +96,7 @@ mark{background:#ffe45c;color:#172033;border-radius:2px;padding:0 1px;font-weigh
 .sidebar #sideDomainLinks .india-domain-caret:is(:hover,:focus-visible){background:#a7cfef18}
 .sidebar #sideDomainLinks .library-branches[hidden]{display:none}
 </style>
-<link rel="stylesheet" href="./foundation-library.css?v=bharat-panels-3">
+<link rel="stylesheet" href="./foundation-library.css?v=bharat-routes-1">
 </head>
 <body data-library="india">
 <aside class="sidebar" id="sidebar">
@@ -144,19 +144,19 @@ mark{background:#ffe45c;color:#172033;border-radius:2px;padding:0 1px;font-weigh
  </div>
 </section>
 <div class="search-line india-search" role="search"><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="globalSearch" aria-label="Search topics" class="control" type="search" placeholder="Search topics… try a typo, e.g. 'parliment'" autocomplete="off"><button type="button" id="indiaClearSearch" aria-label="Clear search and filters" title="Clear search and filters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
-<header class="hero">
+<header class="hero" data-india-home>
  <div class="kicker">INDIA · KNOWLEDGE SYSTEM</div>
  <h1>India Knowledge Library</h1>
  <p>Explore India's history, Constitution, governance, politics, economy, national security, foreign policy, science, society, states and notable personalities through one structured knowledge index.</p>
  <div class="hero-meta"><span class="pill">11 core domains</span><span class="pill">Topic-based navigation</span><span class="pill">Searchable catalogue</span><span class="pill">Live repository index</span></div>
 </header>
-<section id="repoDashboard">
+<section id="repoDashboard" data-india-home>
  <div class="section-head"><div><h2>Overview</h2></div></div>
  <div class="panel readme-panel"><div id="readmeContent" class="readme-content"><div class="detail-loading">Loading the repository's root README.md…</div></div></div>
 </section>
 <div id="status" class="status">Connecting to the public India repository and building the topic index…</div>
 
-<section aria-label="Library dashboard">
+<section aria-label="Library dashboard" data-india-home>
  <div class="section-head"><div><h2>Knowledge dashboard</h2><p>Select a metric to jump directly to that part of the library.</p></div></div>
  <div class="stats">
   <a class="stat-link" href="#catalogue"><div class="stat"><div class="stat-value" id="totalCount">—</div><div class="stat-label">Knowledge topics</div><small>All indexed learning articles</small></div></a>
@@ -166,13 +166,15 @@ mark{background:#ffe45c;color:#172033;border-radius:2px;padding:0 1px;font-weigh
  </div>
 </section>
 
-<section id="quicknav">
+<section id="quicknav" data-india-home>
  <div class="section-head"><div><h2>Explore the library</h2><p>Quick navigation to each subject domain. Counts are populated from the repository.</p></div></div>
  <div class="panel"><div class="quick-grid" id="quickGrid"></div></div>
 </section>
 
-<section id="catalogue">
- <div class="section-head"><div><h2>Topic catalogue</h2><p>Search across the complete index, or narrow it by domain, collection and content type.</p></div></div>
+<section id="catalogue" hidden>
+ <nav class="india-breadcrumb" id="indiaRouteTrail" aria-label="Breadcrumb"></nav>
+ <section class="india-subtopics" id="indiaSubtopics" hidden></section>
+ <div class="section-head"><div><h2 id="indiaCatalogueTitle">Topic catalogue</h2><p id="indiaCatalogueDescription">Search across the complete index, or narrow it by domain, collection and content type.</p></div></div>
  <div class="panel">
   <div class="controls">
    
@@ -183,6 +185,10 @@ mark{background:#ffe45c;color:#172033;border-radius:2px;padding:0 1px;font-weigh
   <div class="search-note">Search is typo-tolerant. Matching text is highlighted in yellow. Each domain table also has its own search and sortable columns.</div>
   <div id="catalogueSections"><div class="empty">Waiting for repository index…</div></div>
  </div>
+</section>
+<section id="indiaEntry" hidden>
+ <nav class="india-breadcrumb" id="indiaEntryTrail" aria-label="Breadcrumb"></nav>
+ <article class="india-topic-reader"><div id="indiaEntryContent" class="detail-panel"></div></article>
 </section>
 
 <footer class="footer"><span>India Knowledge Library · Read-only catalogue</span><span>Source: public India repository · Content opens on GitHub</span></footer>
@@ -217,7 +223,24 @@ const DOMAIN_META={
  "science-and-technology":["N","Nuclear Energy Collection","Detailed nuclear programme topics"]
 };
 const $=id=>document.getElementById(id);
-let records=[],sections=[],activeQuery="";
+let records=[],sections=[],activeSection=null,routeGeneration=0;
+const recordByPath=new Map();
+const domainRoute=key=>"#domain-"+encodeURIComponent(key);
+const topicRoute=(domain,collection)=>"#topic/"+encodeURIComponent(domain)+"/"+encodeURIComponent(collection);
+const entryRoute=path=>"#entry/"+path.split("/").map(encodeURIComponent).join("/");
+function catalogueRoute(query=""){return query?"#catalogue?"+new URLSearchParams({q:query}):"#catalogue";}
+function parseIndiaRoute(hash){
+ try{
+  if(hash.startsWith("#domain-"))return {kind:"domain",domain:decodeURIComponent(hash.slice(8))};
+  if(hash.startsWith("#topic/")){
+   const [domain,collection]=hash.slice(7).split("/").map(decodeURIComponent);
+   return {kind:"topic",domain,collection};
+  }
+  if(hash.startsWith("#entry/"))return {kind:"entry",path:hash.slice(7).split("/").map(decodeURIComponent).join("/")};
+  if(/^#catalogue(?:\?|$)/.test(hash))return {kind:"catalogue",query:new URLSearchParams(hash.split("?")[1]).get("q")||""};
+ }catch{}
+ return {kind:"home",anchor:["#repoDashboard","#quicknav"].includes(hash)?hash.slice(1):""};
+}
 function clean(s){return s.replace(/\.(md|html)$/i,"").replace(/^\d+[-_. ]*/,"").replace(/[-_]+/g," ").replace(/\b\w/g,c=>c.toUpperCase()).replace(/\bAnd\b/g,"and").replace(/\bOf\b/g,"of").replace(/\bThe\b/g,"the").trim()}
 function domainKey(path){return path.split("/")[0]}
 function collectionKey(path){const p=path.split("/");return p.length>2?p[1]:p[0]}
@@ -244,36 +267,122 @@ function build(){
  $("sideDomainLinks").innerHTML=sections.map(s=>{
   const categories=[...new Map(s.rows.map(r=>[r.collectionKey,r.collection])).entries()].filter(([key])=>key!==s.key);
   const title=escapeHtml([s.no,s.title].filter(Boolean).join(" · "));
-  const id=escapeHtml(s.key),href="#domain-"+id,branch="branch-"+id;
+  const id=escapeHtml(s.key),href=domainRoute(s.key),branch="branch-"+id;
   const symbol='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-3-2-6-3-9-3V4c3 0 6 1 9 3 3-2 6-3 9-3v14c-3 0-6 1-9 3Zm0 0V7"/></svg>';
   const base='<a class="side-link india-domain-link" href="'+href+'" data-domain-link="'+id+'">'+symbol+title+'</a>';
   if(!categories.length)return base;
   const toggle='<button type="button" class="india-domain-caret" aria-expanded="false" aria-controls="'+branch+
    '" aria-label="Toggle '+escapeHtml(s.title)+' subsections"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>';
   return '<div class="india-domain-tree"><div class="india-domain-row">'+toggle+base+'</div><div class="library-branches" id="'+branch+'" hidden>'+categories.map(([key,label])=>
-   '<a class="side-link" href="'+href+'" data-domain-link="'+id+'" data-collection-link="'+escapeHtml(s.key+"/"+key)+'">'+escapeHtml(label)+'</a>'
+   '<a class="side-link" href="'+topicRoute(s.key,key)+'" data-domain-link="'+id+'" data-collection-link="'+escapeHtml(s.key+"/"+key)+'">'+escapeHtml(label)+'</a>'
   ).join("")+'</div></div>';
  }).join("");
  $("floatingDomainLinks").innerHTML=navLinks;
  $("domainFilter").innerHTML='<option value="">All domains</option>'+sections.map(s=>`<option value="${escapeHtml(s.key)}">${escapeHtml(s.title)}</option>`).join("");
  const cols=[...new Map(records.map(r=>[r.domainKey+"/"+r.collectionKey,{key:r.domainKey+"/"+r.collectionKey,domainKey:r.domainKey,label:r.collection}])).values()].sort((a,b)=>a.label.localeCompare(b.label));
  $("collectionFilter").innerHTML='<option value="">All collections</option>'+cols.map(c=>`<option value="${escapeHtml(c.key)}">${escapeHtml(c.label)} · ${escapeHtml(sections.find(s=>s.key===c.domainKey)?.title||"")}</option>`).join("");
- $("catalogueSections").innerHTML=sections.map(s=>`<section class="domain" id="domain-${s.key}"><div class="domain-title"><h3>${escapeHtml(s.no)} · ${escapeHtml(s.title)}</h3><span class="domain-count" id="count-${s.key}">${s.rows.length} topics</span></div><div class="table-wrap"><table data-domain="${escapeHtml(s.key)}"><thead><tr><th class="index sort" data-col="index">#</th><th class="sort" data-col="title">Topic</th><th class="sort" data-col="collection">Collection</th><th class="sort" data-col="type">Type</th><th>Open</th></tr></thead><tbody></tbody></table></div><div class="india-topic-reader" hidden></div><div class="empty" hidden>No matching topics in this domain.</div></section>`).join("");
- sections.forEach(s=>renderTable(s,""));
+ renderIndiaRoute();
+}
+function routeTable(section){
+ return '<section class="domain" id="view-'+escapeHtml(section.key)+'" aria-label="'+escapeHtml(section.title)+
+  '"><div class="domain-title"><span class="domain-count"></span></div><div class="table-wrap"><table><thead><tr><th class="index">#</th><th>Topic</th><th>Collection</th><th>Type</th><th>Open</th></tr></thead><tbody></tbody></table></div></section>';
+}
+function setSidebarRoute(route){
+ const hash=location.hash;
+ document.querySelectorAll("#sideNav a").forEach(link=>{
+  const current=link.hash===hash || (!hash&&link.hash==="#top") || (route.kind==="catalogue"&&link.hash==="#catalogue");
+  link.classList.toggle("active",current);
+  if(current)link.setAttribute("aria-current","page");else link.removeAttribute("aria-current");
+ });
+ const domain=route.domain||recordByPath.get(route.path)?.domainKey;
+ if(domain){
+  const branch=$("branch-"+domain);
+  const caret=[...document.querySelectorAll(".india-domain-caret")].find(button=>button.getAttribute("aria-controls")==="branch-"+domain);
+  if(branch&&caret){branch.hidden=false;caret.setAttribute("aria-expanded","true");}
+ }
+}
+function indiaTrail(root,parts){
+ root.innerHTML='<a href="#top">Home</a>'+parts.map(([title,href])=>'<span aria-hidden="true">›</span>'+
+  (href?'<a href="'+href+'">'+escapeHtml(title)+'</a>':'<span aria-current="page">'+escapeHtml(title)+'</span>')).join("");
+}
+function scrollForRoute(route){
+ if(route.anchor)requestAnimationFrame(()=>$(route.anchor)?.scrollIntoView({block:"start",behavior:"instant"}));
+ else window.scrollTo({top:0,left:0,behavior:"instant"});
+}
+function renderIndiaRoute({scroll=true,preview}={}){
+ const generation=++routeGeneration;
+ const route=preview||parseIndiaRoute(location.hash);
+ const parent=sections.find(section=>section.key===route.domain);
+ const record=recordByPath.get(route.path);
+ const isTopic=route.kind==="topic";
+ const child=parent?.rows.find(row=>row.collectionKey===route.collection);
+ const entry=route.kind==="entry",home=route.kind==="home";
+ for(const part of document.querySelectorAll("[data-india-home]"))part.hidden=!home;
+ $("catalogue").hidden=home||entry;
+ $("indiaEntry").hidden=!entry;
+ $("indiaSubtopics").hidden=true;
+ activeSection=null;
+ $("catalogueSections").replaceChildren();
+ $("indiaEntryContent").replaceChildren();
+ setSidebarRoute(route);
+ if(home){$("globalSearch").value="";if(scroll)scrollForRoute(route);return;}
+ if(entry){
+  if(record){
+   const parentLinks=[[record.domain,domainRoute(record.domainKey)]];
+   if(record.collectionKey!==record.domainKey)parentLinks.push([record.collection,topicRoute(record.domainKey,record.collectionKey)]);
+   indiaTrail($("indiaEntryTrail"),[...parentLinks,[record.title]]);
+   loadIndiaDocument($("indiaEntryContent"),record.path,generation);
+  }else{
+   indiaTrail($("indiaEntryTrail"),[["Topic unavailable"]]);
+   $("indiaEntryContent").textContent=sections.length?"This topic is no longer available.":"Loading topic…";
+  }
+  if(scroll)scrollForRoute(route);
+  return;
+ }
+ const all=route.kind==="catalogue";
+ for(const id of ["domainFilter","collectionFilter","typeFilter"])$(id).value="";
+ $("domainFilter").hidden=!all;
+ $("collectionFilter").hidden=!all;
+ $("globalSearch").value=all?route.query:"";
+ $("indiaCatalogueDescription").textContent=all?"Search across the complete index or narrow it by domain, collection and content type.":
+  isTopic?"Browse the entries in this subsection.":"Browse this domain or open a subsection.";
+ if(all){
+  activeSection={key:"catalogue",title:"Topic catalogue",rows:sections.flatMap(section=>section.rows)};
+  indiaTrail($("indiaRouteTrail"),[["Topic catalogue"]]);
+ }else if(parent&&(!isTopic||child)){
+  activeSection=isTopic?{key:parent.key+"/"+route.collection,title:child.collection,
+   rows:parent.rows.filter(row=>row.collectionKey===route.collection)}:parent;
+  indiaTrail($("indiaRouteTrail"),isTopic?[[parent.title,domainRoute(parent.key)],[child.collection]]:[[parent.title]]);
+  if(!isTopic){
+   const topics=[...new Map(parent.rows.filter(row=>row.collectionKey!==parent.key).map(row=>[row.collectionKey,row.collection])).entries()];
+   if(topics.length){
+    $("indiaSubtopics").hidden=false;
+    $("indiaSubtopics").innerHTML='<h3>Subsections</h3><div class="quick-grid">'+topics.map(([key,label])=>
+     '<a class="quick" href="'+topicRoute(parent.key,key)+'"><strong>'+escapeHtml(label)+'</strong></a>'
+    ).join("")+'</div>';
+   }
+  }
+ }else{
+  $("indiaCatalogueTitle").textContent=sections.length?"Section unavailable":"Loading catalogue…";
+  if(scroll)scrollForRoute(route);
+  return;
+ }
+ $("indiaCatalogueTitle").textContent=activeSection.title;
+ $("catalogueSections").innerHTML=routeTable(activeSection);
+ applyFilters();
+ if(scroll)scrollForRoute(route);
 }
 function renderTable(s,q){
- const section=$("domain-"+s.key),table=section.querySelector("table"),tbody=document.createElement("tbody"),filterDomain=$("domainFilter").value,filterCollection=$("collectionFilter").value,filterType=$("typeFilter").value;
+ const section=$("view-"+s.key),table=section.querySelector("table"),tbody=document.createElement("tbody"),filterDomain=$("domainFilter").value,filterCollection=$("collectionFilter").value,filterType=$("typeFilter").value;
  const rows=s.rows.filter(r=>matches(r,q)&&(!filterDomain||r.domainKey===filterDomain)&&(!filterCollection||r.domainKey+"/"+r.collectionKey===filterCollection)&&(!filterType||r.type===filterType));
- tbody.innerHTML=rows.map((r,i)=>`<tr data-record="${escapeHtml(r.path)}"><td class="index">${i+1}</td><td class="topic">${highlight(r.title,q)}</td><td class="collection">${highlight(r.collection,q)}</td><td><span class="type">${r.type}</span></td><td><button class="open-btn" type="button" aria-expanded="false" data-open-record="${escapeHtml(r.path)}">Show</button> <button class="open-btn" type="button" data-library-favorite="${escapeHtml(sourceUrl(r))}" data-library-title="${escapeHtml(r.title)}" aria-label="Favorite ${escapeHtml(r.title)}" aria-pressed="false">☆</button></td></tr>`).join("");
- section.querySelector(".empty").hidden=rows.length!==0;
+ tbody.innerHTML=rows.map((r,i)=>`<tr data-record="${escapeHtml(r.path)}"><td class="index">${i+1}</td><td class="topic">${highlight(r.title,q)}</td><td class="collection">${highlight(r.collection,q)}</td><td><span class="type">${r.type}</span></td><td><a class="open-btn" href="${entryRoute(r.path)}" aria-label="Read ${escapeHtml(r.title)}">Read</a> <button class="open-btn" type="button" data-library-favorite="${escapeHtml(sourceUrl(r))}" data-library-title="${escapeHtml(r.title)}" aria-label="Favorite ${escapeHtml(r.title)}" aria-pressed="false">☆</button></td></tr>`).join("");
  const grid=indiaTables.get(table);
  if(grid)grid.replaceRows(tbody.rows);
  else{
   table.tBodies[0].append(...tbody.rows);
   indiaTables.set(table,FoundationTables.mount(table,{key:"india:"+s.key,caption:s.title+" catalogue"}));
  }
- section.hidden=rows.length===0;
- $("count-"+s.key).textContent=rows.length.toLocaleString("en-IN")+" shown";
+ section.querySelector(".domain-count").textContent=rows.length.toLocaleString("en-IN")+" shown";
 }
 const detailCache=new Map(),indiaTables=new WeakMap();
 function rawUrl(path){return `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/${path.split("/").map(encodeURIComponent).join("/")}`}
@@ -450,26 +559,15 @@ function toggleSidebar(force){
  sb.classList.toggle("mobile-open",open);$("sideOverlay").classList.toggle("active",open);
  document.querySelector(".mobile-menu").setAttribute("aria-expanded",String(open));
 }
-async function toggleDetails(button,path){
- const domain=button.closest(".domain"),reader=domain.querySelector(".india-topic-reader");
- if(!reader.hidden&&reader.dataset.path===path){reader.hidden=true;button.textContent="Show";button.setAttribute("aria-expanded","false");return;}
- for(const opener of domain.querySelectorAll('.open-btn[aria-expanded="true"]')){opener.textContent="Show";opener.setAttribute("aria-expanded","false");}
- reader.hidden=false;
- reader.dataset.path=path;
- const close=document.createElement("button");
- close.type="button";close.className="open-btn";close.textContent="Close document";
- close.onclick=()=>{reader.hidden=true;button.textContent="Show";button.setAttribute("aria-expanded","false");if(button.isConnected)button.focus();};
- const panel=document.createElement("div");panel.className="detail-panel";
+async function loadIndiaDocument(panel,path,generation){
  panel.innerHTML='<div class="detail-loading">Loading complete document content…</div>';
- reader.replaceChildren(close,panel);
- button.textContent="Hide";button.setAttribute("aria-expanded","true");
- reader.scrollIntoView({block:"start"});
  try{
    let content=detailCache.get(path);
    if(content===undefined){
      const response=await fetch(rawUrl(path));if(!response.ok)throw new Error("GitHub returned HTTP "+response.status);
      content=await response.text();detailCache.set(path,content);
    }
+   if(generation!==routeGeneration)return;
    if(/\.html$/i.test(path)){
      const frame=document.createElement("iframe");frame.title="Full document: "+titleFromPath(path);
      frame.setAttribute("sandbox","allow-same-origin allow-popups");frame.srcdoc=content;panel.innerHTML="";panel.appendChild(frame);
@@ -478,10 +576,12 @@ async function toggleDetails(button,path){
      fixMarkdownAssets(panel,path);
      FoundationTables.enhance(panel,"india:article:"+path);
    }
- }catch(e){panel.innerHTML='<div class="detail-loading">Unable to load this document: '+escapeHtml(e.message)+'. Please try again.</div>'}
+ }catch(e){if(generation===routeGeneration)panel.innerHTML='<div class="detail-loading">Unable to load this document: '+escapeHtml(e.message)+'. Please try again.</div>'}
 }
 
-function applyFilters(){activeQuery=$("globalSearch").value.trim().toLowerCase();sections.forEach(s=>renderTable(s,activeQuery))}
+function applyFilters(){
+ if(activeSection)renderTable(activeSection,parseIndiaRoute(location.hash).kind==="catalogue"?$("globalSearch").value.trim().toLowerCase():"");
+}
 async function load(){
  try{
   const live=fetch(`https://api.github.com/repos/${OWNER}/${REPO}/git/trees/${BRANCH}?recursive=1`,{headers:{Accept:"application/vnd.github+json"},signal:AbortSignal.timeout(6500)});
@@ -489,25 +589,30 @@ async function load(){
   let data;try{data=await dataFrom(await live);}catch{data=await dataFrom(await fetch("./india-catalogue.json"));}
   const paths=data.tree.filter(x=>x.type==="blob").map(x=>x.path);
   records=paths.filter(p=>p!=="index.html"&&/\.(md|html)$/i.test(p)&&!EXCLUDED.has(p.split("/").pop().toLowerCase())&&!p.split("/").pop().startsWith(".")).map(makeRecord);
+  for(const record of records)recordByPath.set(record.path,record);
   build();$("status").textContent=`Index ready · ${records.length.toLocaleString("en-IN")} topics and guides loaded from the public repository. Only filenames and folder structure are indexed; article contents are not copied into this page.`;
  }catch(e){$("status").classList.add("error");$("status").textContent="Unable to load the library: "+e.message+" Check your connection or reload the page.";$("catalogueSections").innerHTML='<div class="empty">The live index could not be loaded. Please refresh the page to retry.</div>'}
 }
-$("catalogueSections").addEventListener("click",event=>{
- const button=event.target.closest("[data-open-record]");
- if(button)toggleDetails(button,button.dataset.openRecord);
+$("globalSearch").addEventListener("input",()=>{
+ const query=$("globalSearch").value.trim(),route=parseIndiaRoute(location.hash);
+ if(route.kind!=="catalogue"){
+  history.pushState(null,"",catalogueRoute(query));
+  renderIndiaRoute({scroll:false});
+ }else{
+  history.replaceState(null,"",catalogueRoute(query));
+  applyFilters();
+ }
 });
-$("globalSearch").addEventListener("input",applyFilters);
 ["domainFilter","collectionFilter","typeFilter"].forEach(id=>$(id).addEventListener("change",applyFilters));
+window.addEventListener("hashchange",()=>renderIndiaRoute());
 loadReadme();
 load();
-const resetIndiaSearch=()=>{for(const id of ["globalSearch","domainFilter","collectionFilter","typeFilter"])$(id).value="";applyFilters();};
+const resetIndiaSearch=()=>{
+ for(const id of ["globalSearch","domainFilter","collectionFilter","typeFilter"])$(id).value="";
+ if(parseIndiaRoute(location.hash).kind==="catalogue")history.replaceState(null,"","#catalogue");
+ applyFilters();
+};
 $("indiaClearSearch").onclick=resetIndiaSearch;
-$("readmeContent").addEventListener("click",event=>{
- const link=event.target.closest("[data-map-domain]");
- if(!link)return;
- const destination=document.getElementById(link.hash.slice(1));
- if(destination?.hidden)resetIndiaSearch();
-});
 $("sideDomainLinks").addEventListener("click",event=>{
  const caret=event.target.closest(".india-domain-caret");
  if(caret){
@@ -515,16 +620,20 @@ $("sideDomainLinks").addEventListener("click",event=>{
   if(branch){branch.hidden=!branch.hidden;caret.setAttribute("aria-expanded",String(!branch.hidden));}
   return;
  }
- const link=event.target.closest("a");
- if(!link)return;
- if(link.dataset.domainLink){
-  $("domainFilter").value=link.dataset.domainLink;$("collectionFilter").value=link.dataset.collectionLink||"";
- }else{
-  $("domainFilter").value="";$("collectionFilter").value="";
- }
- applyFilters();toggleSidebar(false);
+ if(event.target.closest("a"))toggleSidebar(false);
 });
-LibraryShell.start({search:"#globalSearch",menu:".mobile-menu",reset:resetIndiaSearch,favorites:".side-link[href^='#domain-']",explore:"#quicknav"});
+let tourPreview=false;
+LibraryShell.start({search:"#globalSearch",menu:".mobile-menu",reset:resetIndiaSearch,explore:"#quicknav",
+ prepareTourTarget(selector){
+  const available=[...document.querySelectorAll(selector)].some(node=>node.getClientRects().length);
+  if(available||!sections.length)return;
+  if(selector==="#quicknav"){tourPreview=true;renderIndiaRoute({scroll:false,preview:{kind:"home"}});}
+  if(selector.startsWith(".ft-")||selector.includes("data-ft-panel")){
+   tourPreview=true;renderIndiaRoute({scroll:false,preview:{kind:"domain",domain:sections[0].key}});
+  }
+ },
+ restoreTourView(){if(tourPreview){tourPreview=false;renderIndiaRoute({scroll:false});}}
+});
 </script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 const LibraryShell=(()=>{
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function connectLibraryControls({search,menu,reset,explore}){
+function connectLibraryControls({search,menu,reset,explore,prepareTourTarget,restoreTourView}){
  const namespace=document.body.dataset.library+"-library-tools-v1";
  let state={favorites:[],tasks:[],diary:"",days:{}};
  try{state={...state,...JSON.parse(localStorage.getItem(namespace))};}catch{}
@@ -116,6 +116,7 @@ function connectLibraryControls({search,menu,reset,explore}){
   if(step===steps.length-1)playing=false;
   target?.classList.remove("foundation-tour-target");
   const [name,description,selector]=steps[step];
+  prepareTourTarget?.(selector);
   target=[...document.querySelectorAll(selector)].find(el=>el.getClientRects().length);
   if(target){
    target.classList.add("foundation-tour-target");
@@ -136,6 +137,7 @@ function connectLibraryControls({search,menu,reset,explore}){
   clearTimeout(timer);playing=false;target?.classList.remove("foundation-tour-target");
   if(canSpeak&&speaking)speechSynthesis.cancel();
   tour.hidden=true;tourTrigger.setAttribute("aria-expanded","false");
+  restoreTourView?.();
   if(restore){window.scrollTo({left:position.x,top:position.y,behavior:"instant"});tourTrigger.focus({preventScroll:true});}
  }
  tourTrigger.onclick=()=>{

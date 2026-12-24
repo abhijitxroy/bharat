@@ -335,3 +335,12 @@ body[data-library="india"] :is(.detail-panel,.readme-content) tr:nth-child(even)
 body[data-library="india"] .detail-panel .detail-loading{color:var(--muted)}
 .india-topic-reader iframe{width:100%;min-height:650px;border:1px solid var(--line);border-radius:7px;background:var(--paper)}
 @media(max-width:580px){body[data-library="india"] .detail-panel{padding:12px}}
+
+.india-breadcrumb{display:flex;align-items:center;flex-wrap:wrap;gap:7px;color:var(--muted);padding:8px 0}
+.india-breadcrumb [aria-current]{color:var(--ink);font-weight:600}
+.india-subtopics{margin:0 0 14px;padding:13px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.india-subtopics h3{margin:0 0 10px;font-size:15px}
+.india-subtopics .quick{min-height:42px}
+.india-topic-reader{margin-top:8px}
+body[data-library="india"] a.open-btn{display:inline-block;text-decoration:none}
+body[data-library="india"] .controls:has(#domainFilter[hidden]){grid-template-columns:minmax(120px,200px)}
